@@ -1,0 +1,635 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{xcolor}
+\definecolor{navy}{RGB}{24,49,80}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\newcommand{\q}[3]{\clearpage\section{#1}\textcolor{navy}{\textbf{Numer oficjalny: #2 \quad Priorytet: #3}}\par}
+\newcommand{\defi}{\textbf{Teoria i definicje.} }
+\newcommand{\ex}{\textbf{Przykład.} }
+\newcommand{\oral}{\textbf{Odpowiedź ustna.} }
+\newcommand{\ask}{\textbf{Możliwe dopytanie.} }
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+{\color{navy}\Huge\bfseries Obrona inżynierska\\[0.4cm] Matematyka Stosowana\par}
+\vspace{0.6cm}
+{\Large Specjalność Analityka Danych (AD)\par}
+\vspace{1.2cm}
+{\large 62 zagadnienia z odpowiedziami, wzorami i przykładami\par}
+\vspace{0.6cm}
+{\large Łukasz Kazała \quad Styczeń 2027\par}
+\vfill
+\begin{minipage}{0.85\textwidth}
+\textbf{Jak korzystać ze skryptu?} Najpierw przeczytaj teorię i przeanalizuj przykład. Następnie zamknij notatki i odpowiedz własnymi słowami. Na końcu spróbuj odpowiedzieć na dopytanie. Priorytet A oznacza zagadnienia szczególnie często odnotowane w archiwalnych pytaniach; B oznacza ważne uzupełnienia, C pozostałe. Priorytet nie zwalnia z nauki żadnego obowiązującego zagadnienia.
+
+Zakres: oficjalna lista egzaminacyjna 2026/2027 (część ogólna, specjalność AD oraz teoria optymalizacji, kodowanie algebraiczne, podstawy kryptografii i kryptologii). Częstotliwości opracowano wcześniej na podstawie studenckich zapisów obron z 2025 r., które nie są pełną próbą egzaminów AD.
+\end{minipage}
+\end{titlepage}
+\tableofcontents
+\clearpage
+\part{Zagadnienia ogólne}
+\q{Granica ciągu i funkcji; ciągłość}{1}{B}
+\defi Ciąg $(a_n)$ ma granicę $g$, gdy
+\[
+\forall\varepsilon>0\ \exists N\in\mathbb N\ \forall n\ge N:\ |a_n-g|<\varepsilon.
+\]
+Funkcja ma granicę $L$ w punkcie $a$, gdy
+\[
+\forall\varepsilon>0\ \exists\delta>0:\ 0<|x-a|<\delta\Rightarrow |f(x)-L|<\varepsilon
+\]
+dla $x$ z dziedziny funkcji. Funkcja jest ciągła w $a$, jeżeli $f(a)$ istnieje i $\lim_{x\to a} f(x)=f(a)$. Granica skończona jest jednoznaczna; sumy, iloczyny i ilorazy (przy niezerowym mianowniku granicznym) zachowują działania. Kryterium Heinego: granica funkcji zachodzi, jeżeli dla każdego ciągu $x_n\to a$, $x_n\ne a$, zachodzi $f(x_n)\to L$. Funkcja ciągła na przedziale domkniętym i ograniczonym osiąga minimum i maksimum (Weierstrass), jest jednostajnie ciągła i przyjmuje każdą wartość pośrednią (Darboux).
+\ex $\lim_{n\to\infty}1/n=0$: wystarczy wybrać $N>1/\varepsilon$. Funkcja $(x^2-1)/(x-1)$ ma granicę 2 przy $x\to1$, choć nie jest określona w 1. Uzupełnienie jej wartością 2 daje ciągłość.
+\oral Granica opisuje zachowanie obiektu w pobliżu punktu, a ciągłość wymaga zgodności tej granicy z wartością funkcji. Dzięki ciągłości i zmianie znaku możemy wykazać istnienie zera funkcji.
+\ask Czy ciągłość implikuje różniczkowalność? Nie: $f(x)=|x|$ jest ciągła w 0, ale nie ma tam pochodnej.
+
+\q{Pochodna funkcji jednej zmiennej}{2}{A -- 12 pytań}
+\defi Pochodna to granica ilorazu różnicowego:
+\[
+f'(x)=\lim_{h\to0}\frac{f(x+h)-f(x)}h.
+\]
+Opisuje lokalne tempo zmiany i nachylenie stycznej $y=f(a)+f'(a)(x-a)$. Reguły: $(fg)'=f'g+fg'$, $(f/g)'=(f'g-fg')/g^2$, $(f\circ g)'=(f'\circ g)g'$. Twierdzenie Lagrange'a: dla funkcji ciągłej na $[a,b]$ i różniczkowalnej na $(a,b)$ istnieje $c$ takie, że $f'(c)=(f(b)-f(a))/(b-a)$. Znak pochodnej pozwala badać monotoniczność. Wewnętrzne ekstremum funkcji różniczkowalnej spełnia $f'(x)=0$ (warunek konieczny). Gdy ponadto $f''(x)>0$, mamy minimum lokalne, gdy $f''(x)<0$ maksimum lokalne.
+\ex $f(x)=x^3-3x$, $f'(x)=3x^2-3$; punkty krytyczne $\pm1$. $f''(x)=6x$, więc $-1$ jest maksimum, a $1$ minimum. Funkcja rośnie dla $|x|>1$ i maleje na $(-1,1)$.
+\oral Pochodną wykorzystuję do badania monotoniczności, ekstremów, wypukłości, przybliżania i optymalizacji funkcji. W uczeniu maszynowym gradient jest uogólnieniem pochodnej i pozwala minimalizować funkcję straty.
+\ask Czy $f'(x)=0$ wystarczy do ekstremum? Nie, np. $x^3$ w zerze. Należy też sprawdzać krańce przedziału przy poszukiwaniu ekstremum globalnego.
+
+\q{Pochodne cząstkowe i ekstrema wielu zmiennych}{3}{A -- 5 pytań}
+\defi Dla $f:\mathbb R^n\to\mathbb R$ pochodna cząstkowa względem $x_i$ bada zmianę funkcji przy ustalonych pozostałych współrzędnych:
+\[
+\partial_i f(x)=\lim_{h\to0}\frac{f(x+he_i)-f(x)}h,\quad
+\nabla f=(\partial_1 f,\ldots,\partial_n f)^T.
+\]
+Dla funkcji różniczkowalnej gradient wskazuje kierunek najszybszego wzrostu. Hesjan $H=(\partial_i\partial_j f)$ opisuje krzywiznę. W punkcie stacjonarnym $\nabla f=0$, dodatnia określoność hesjanu oznacza ścisłe minimum lokalne, ujemna maksimum; nieokreśloność oznacza punkt siodłowy, zakładając ciągłość drugich pochodnych. W dwóch wymiarach $D=f_{xx}f_{yy}-f_{xy}^2$: $D>0$ i $f_{xx}>0$ minimum, $D>0$ i $f_{xx}<0$ maksimum, $D<0$ siodło. $D=0$ nie rozstrzyga.
+\ex $f(x,y)=x^2+2y^2-4x+8y$. Gradient $(2x-4,4y+8)$ znika w $(2,-2)$. Hesjan $\operatorname{diag}(2,4)$ jest dodatnio określony, więc jest to minimum, w tym wypadku globalne.
+\oral Przy ograniczeniu $g(x)=0$ można zastosować mnożniki Lagrange'a: $\nabla f=\lambda\nabla g$, o ile gradient ograniczenia nie znika.
+\ask Czy istnienie pochodnych cząstkowych zapewnia różniczkowalność? Nie. Ciągłość pochodnych cząstkowych w otoczeniu jest warunkiem wystarczającym.
+
+\q{Szeregi liczbowe i funkcyjne}{4}{B -- 2 pytania}
+\defi Szereg $\sum_{n=1}^\infty a_n$ jest zbieżny, gdy ciąg sum częściowych $S_N=\sum_{n=1}^N a_n$ ma skończoną granicę. Warunek konieczny: $a_n\to0$, ale nie wystarczający. Kryteria: porównawcze dla wyrazów nieujemnych, ilorazowe d'Alemberta ($\lim |a_{n+1}/a_n|<1$), pierwiastkowe Cauchy'ego ($\limsup\sqrt[n]{|a_n|}<1$), Leibniza dla szeregu naprzemiennego z malejącymi modułami do zera. Zbieżność bezwzględna $\sum|a_n|<\infty$ implikuje zbieżność. Szereg funkcyjny $\sum f_n(x)$ jest punktowo zbieżny, jeśli sumy częściowe zbiegają dla każdego $x$, a jednostajnie, jeśli $\sup_x|S_N(x)-S(x)|\to0$. Kryterium Weierstrassa: gdy $|f_n(x)|\le M_n$ i $\sum M_n<\infty$, zbieżność jest jednostajna.
+\ex $\sum_{n=0}^\infty q^n=1/(1-q)$ dla $|q|<1$. Szereg harmoniczny $\sum 1/n$ jest rozbieżny. Szereg $\sum x^n$ jest jednostajnie zbieżny na $[-r,r]$ dla $0<r<1$, ale nie na całym $(-1,1)$.
+\oral Szereg potęgowy ma promień zbieżności $R=1/\limsup\sqrt[n]{|a_n|}$. Wewnątrz można go różniczkować i całkować wyraz po wyrazie. Przykład: $e^x=\sum x^n/n!$.
+\ask Dlaczego zbieżność jednostajna jest ważna? Granica jednostajna funkcji ciągłych jest ciągła.
+
+\q{Całka funkcji jednej zmiennej}{5}{B}
+\defi Całka nieoznaczona to rodzina funkcji pierwotnych $\int f(x)\,dx=F(x)+C$, gdzie $F'=f$. Całka oznaczona Riemanna jest granicą sum $\sum f(\xi_i)\Delta x_i$ przy normie podziału dążącej do zera, o ile granica istnieje niezależnie od wyboru punktów. Dla funkcji ciągłej na $[a,b]$ twierdzenie Newtona-Leibniza daje
+\[
+\int_a^b f(x)\,dx=F(b)-F(a).
+\]
+Metody: podstawienie $\int f(g(x))g'(x)dx=\int f(u)du$; całkowanie przez części $\int u\,dv=uv-\int v\,du$. Całka niewłaściwa na nieskończonym przedziale jest definiowana przez granicę całek na przedziałach skończonych; analogicznie dla osobliwości.
+\ex $\int_0^2 x^2dx=[x^3/3]_0^2=8/3$. $\int_1^\infty x^{-2}dx=1$, natomiast $\int_1^\infty x^{-1}dx$ jest rozbieżna.
+\oral Całka pozwala wyznaczać pole zorientowane, objętość, pracę i wartość oczekiwaną zmiennej o gęstości. Dla pola geometrycznego przy zmianach znaku całkuję $|f|$.
+\ask Czy każda funkcja Riemanna całkowalna jest ciągła? Nie, np. ograniczona funkcja z pojedynczym skokiem.
+
+\q{Całka funkcji wielu zmiennych}{6}{B}
+\defi Całka podwójna $\iint_D f(x,y)\,dxdy$ sumuje wartości funkcji ważone elementami pola. Analogicznie całka potrójna używa elementu objętości. Twierdzenie Fubiniego pozwala dla funkcji ciągłych na prostokącie (ogólniej całkowalnych w odpowiednim sensie) obliczać całki iterowane. Jeśli $D=\{a\le x\le b,\ g_1(x)\le y\le g_2(x)\}$, to
+\[
+\iint_D f\,dA=\int_a^b\int_{g_1(x)}^{g_2(x)} f(x,y)\,dy\,dx.
+\]
+Zmiana zmiennych wymaga mnożenia przez moduł wyznacznika Jacobiego. W biegunowych $x=r\cos\theta,y=r\sin\theta$, $dA=r\,dr\,d\theta$.
+\ex Pole koła o promieniu $R$: $\int_0^{2\pi}\int_0^R r\,dr\,d\theta=\pi R^2$. Dla stałej gęstości 1 całka potrójna po bryle daje objętość.
+\oral Całki wielokrotne opisują pole, objętość, masę, momenty i prawdopodobieństwo dla wielowymiarowej gęstości. Kolejność całkowania wybieram tak, by granice były najprostsze.
+\ask Po co Jacobian? Uwzględnia lokalną zmianę pola albo objętości po zmianie współrzędnych.
+
+\q{Całki krzywoliniowe}{7}{C}
+\defi Krzywa regularna ma parametryzację $\mathbf r(t)$, $t\in[a,b]$. Całka pierwszego rodzaju (względem długości łuku) to
+\[
+\int_C f\,ds=\int_a^b f(\mathbf r(t))\|\mathbf r'(t)\|\,dt.
+\]
+Nie zależy od orientacji. Całka drugiego rodzaju pola wektorowego $\mathbf F$:
+\[
+\int_C \mathbf F\cdot d\mathbf r=\int_a^b\mathbf F(\mathbf r(t))\cdot\mathbf r'(t)\,dt.
+\]
+Zmienia znak po odwróceniu orientacji i opisuje np. pracę siły. Jeżeli $\mathbf F=\nabla\varphi$, całka zależy jedynie od końców: $\varphi(B)-\varphi(A)$. Twierdzenie Greena dla dodatnio zorientowanego brzegu obszaru płaskiego: $\oint(Pdx+Qdy)=\iint_D(\partial_xQ-\partial_yP)\,dA$ (przy standardowych założeniach regularności).
+\ex Na okręgu jednostkowym $\mathbf r(t)=(\cos t,\sin t)$ mamy $\|\mathbf r'\|=1$, więc $\int_C1\,ds=2\pi$. Dla pola $\mathbf F=(-y,x)$ dodatnia cyrkulacja wynosi $2\pi$.
+\oral Pierwszy rodzaj całkuje wielkość skalarną po długości krzywej, drugi mierzy składową pola styczną do krzywej.
+\ask Kiedy praca nie zależy od toru? Gdy pole jest zachowawcze, czyli ma potencjał.
+
+\q{Całki powierzchniowe}{8}{C}
+\defi Dla parametryzacji powierzchni $\mathbf r(u,v)$ element pola to $dS=\|\mathbf r_u\times\mathbf r_v\|\,du\,dv$. Całka pierwszego rodzaju:
+\[
+\iint_S f\,dS=\iint_D f(\mathbf r(u,v))\|\mathbf r_u\times\mathbf r_v\|\,du\,dv.
+\]
+Całka drugiego rodzaju (strumień):
+\[
+\iint_S\mathbf F\cdot\mathbf n\,dS
+=\iint_D\mathbf F(\mathbf r)\cdot(\mathbf r_u\times\mathbf r_v)\,du\,dv
+\]
+dla odpowiedniej orientacji. Twierdzenie Gaussa-Ostrogradskiego: $\iint_{\partial V}\mathbf F\cdot\mathbf n\,dS=\iiint_V\operatorname{div}\mathbf F\,dV$ dla normalnej zewnętrznej. Twierdzenie Stokesa wiąże strumień rotacji z cyrkulacją po brzegu. Wymaga zgodnej orientacji i odpowiedniej gładkości.
+\ex Dla $\mathbf F=(x,y,z)$ dywergencja wynosi 3. Strumień przez jednostkową sferę wychodzący na zewnątrz to $3\cdot4\pi/3=4\pi$.
+\oral Całka powierzchniowa pierwszego rodzaju pozwala liczyć pole lub masę powłoki; druga mierzy przepływ pola przez powierzchnię.
+\ask Co się dzieje po zmianie wektora normalnego? Strumień zmienia znak, ale pole powierzchni pozostaje takie samo.
+
+\q{Relacje równoważności i zbiory ilorazowe}{9}{B}
+\defi Relacja na zbiorze $X$ jest podzbiorem $X\times X$. Relacja $\sim$ jest równoważnością, jeśli jest zwrotna ($x\sim x$), symetryczna ($x\sim y\Rightarrow y\sim x$) i przechodnia ($x\sim y\land y\sim z\Rightarrow x\sim z$). Klasa $[x]=\{y\in X:y\sim x\}$. Klasy są niepuste, parami rozłączne lub identyczne i tworzą podział $X$. Zbiór ilorazowy $X/{\sim}=\{[x]:x\in X\}$ traktuje równoważne elementy jako jeden obiekt.
+\ex Na $\mathbb Z$ relacja $a\sim b\iff m\mid(a-b)$ daje klasy reszt modulo $m$. Dla $m=3$ otrzymujemy trzy klasy. W geometrii skierowane odcinki można utożsamić, gdy mają ten sam wektor przesunięcia; ich klasy tworzą wektory swobodne. Dla podgrupy normalnej $N$ grupy $G$ klasy warstw tworzą grupę ilorazową $G/N$.
+\oral Równoważność pozwala pominąć nieistotne różnice i skonstruować nowy zbiór obiektów. Każda relacja równoważności odpowiada dokładnie jednemu podziałowi zbioru.
+\ask Dlaczego do grupy ilorazowej potrzebna jest normalność? Zapewnia niezależność mnożenia klas od wyboru reprezentantów.
+
+\q{Układy równań liniowych}{10}{A -- 6 pytań}
+\defi Układ zapisujemy $Ax=b$. Twierdzenie Kroneckera-Capellego: układ ma rozwiązanie wtedy i tylko wtedy, gdy $\operatorname{rank}A=\operatorname{rank}[A|b]$. Jeśli wspólny rząd to $r$, a liczba niewiadomych $n$, w przypadku zgodnym pozostaje $n-r$ stopni swobody. Układ kwadratowy z $\det A\ne0$ ma dokładnie jedno rozwiązanie. Wzory Cramera: $x_i=\det A_i/\det A$, gdzie $A_i$ ma kolumnę $i$ zastąpioną przez $b$. Eliminacja Gaussa sprowadza macierz rozszerzoną do postaci schodkowej za pomocą zamiany wierszy, mnożenia przez niezerową liczbę i dodawania wielokrotności wierszy.
+\ex $2x+y=5,\ x-y=1$. Dodanie równań daje $3x=6$, zatem $(x,y)=(2,1)$. Wyznacznik macierzy współczynników wynosi $-3$, więc rozwiązanie jest jedyne.
+\oral W praktyce preferuję eliminację Gaussa lub rozkłady macierzy, a nie obliczanie wielu wyznaczników. Układ jednorodny $Ax=0$ jest zawsze zgodny; jego rozwiązania tworzą jądro macierzy.
+\ask Kiedy istnieje nieskończenie wiele rozwiązań nad $\mathbb R$? Gdy układ jest zgodny i rząd macierzy jest mniejszy od liczby niewiadomych.
+
+\q{Przestrzenie wektorowe}{11}{B}
+\defi Przestrzeń wektorowa nad ciałem $K$ to zbiór $V$ z dodawaniem i mnożeniem przez skalary spełniający aksjomaty: grupa abelowa względem dodawania, rozdzielność skalara względem sumy wektorów i sumy skalarów, łączność mnożenia skalarów i $1v=v$. Podprzestrzeń jest niepusta i domknięta na kombinacje liniowe $\alpha u+\beta v$. Rodzina wektorów jest liniowo niezależna, gdy $\sum\alpha_iv_i=0$ implikuje wszystkie $\alpha_i=0$. Baza jest niezależna i rozpina przestrzeń; wymiar to liczność dowolnej bazy w przestrzeni skończenie wymiarowej.
+\ex $\mathbb R^3$ ma bazę standardową i wymiar 3. Zbiór $\{(x,y,z):x+y+z=0\}$ jest podprzestrzenią o bazie $(1,0,-1),(0,1,-1)$, wymiar 2. Płaszczyzna $x+y+z=1$ nie jest podprzestrzenią, bo nie zawiera zera.
+\oral Wektor nie musi być strzałką: przestrzeniami są również macierze, wielomiany stopnia co najwyżej $n$ i funkcje z odpowiednimi działaniami.
+\ask Czy każdy układ rozpinający jest bazą? Nie, może zawierać wektory zależne. Trzeba usunąć nadmiarowe.
+
+\q{Odwzorowania liniowe}{12}{A -- 6 pytań}
+\defi $T:V\to W$ jest liniowe, gdy $T(\alpha u+\beta v)=\alpha T(u)+\beta T(v)$. Jądro $\ker T=\{v:T(v)=0\}$, obraz $\operatorname{im}T=\{T(v):v\in V\}$ są podprzestrzeniami. Twierdzenie o rzędzie i jądrze: $\dim V=\dim\ker T+\dim\operatorname{im}T$. Liniowe $T$ jest różnowartościowe wtedy i tylko wtedy, gdy $\ker T=\{0\}$, a surjektywne, gdy obraz równa się $W$. Po ustaleniu baz odwzorowanie ma macierz, której kolumny są współrzędnymi obrazów wektorów bazy dziedziny.
+\ex $T(x,y)=(x+y,2x+2y)$ ma macierz $\begin{pmatrix}1&1\\2&2\end{pmatrix}$, rząd 1, jądro rozpięte przez $(1,-1)$ i obraz przez $(1,2)$. Nie jest ani iniekcją, ani surjekcją na $\mathbb R^2$.
+\oral Odwzorowania liniowe zachowują kombinacje liniowe i możemy je analizować za pomocą macierzy. Są podstawą zmiany bazy, projekcji, obrotów i metod PCA.
+\ask Czy przesunięcie $T(x)=x+b$ jest liniowe? Tylko gdy $b=0$, bo odwzorowanie liniowe wysyła zero na zero.
+
+\q{Rachunek macierzowy i wyznaczniki}{13}{A -- 4 pytania}
+\defi Dla $A\in\mathbb R^{m\times n}$ i $B\in\mathbb R^{n\times p}$ iloczyn ma elementy $(AB)_{ij}=\sum_k a_{ik}b_{kj}$. Mnożenie jest łączne, zwykle nieprzemienne. Wyznacznik macierzy kwadratowej to
+\[
+\det A=\sum_{\sigma\in S_n}\operatorname{sgn}(\sigma)\prod_{i=1}^n a_{i,\sigma(i)}.
+\]
+Rozwinięcie Laplace'a względem wiersza $i$: $\det A=\sum_j(-1)^{i+j}a_{ij}\det A_{ij}$. Zamiana wierszy zmienia znak, pomnożenie wiersza przez $c$ mnoży wyznacznik przez $c$, dodanie wielokrotności innego wiersza go nie zmienia. $\det(AB)=\det A\det B$, $\det A^T=\det A$. Macierz jest odwracalna wtedy i tylko wtedy, gdy $\det A\ne0$.
+\ex $A=\begin{pmatrix}2&1\\1&1\end{pmatrix}$ ma $\det A=1$ i $A^{-1}=\begin{pmatrix}1&-1\\-1&2\end{pmatrix}$. Odwrotność można obliczyć metodą Gaussa-Jordana z $[A|I]$, albo przez macierz dołączoną $A^{-1}=\operatorname{adj}(A)/\det A$.
+\oral Rząd jest maksymalną liczbą niezależnych wierszy lub kolumn. Obliczam go przez eliminację Gaussa: liczba niezerowych wierszy postaci schodkowej.
+\ask Czy wyznacznik istnieje dla macierzy prostokątnej? Klasyczny wyznacznik tylko dla macierzy kwadratowej.
+
+\q{Liczby zespolone}{14}{A -- 21 pytań}
+\defi $z=a+bi$, $i^2=-1$, $\bar z=a-bi$, $|z|=\sqrt{a^2+b^2}$. Dodawanie i mnożenie wynikają z reguł algebry; dzielenie przez $w\ne0$ wykonujemy przez pomnożenie licznika i mianownika przez $\bar w$. Geometria: punkt $(a,b)$ na płaszczyźnie zespolonej. Dla $z\ne0$:
+\[
+z=r(\cos\varphi+i\sin\varphi)=re^{i\varphi},\quad
+z^n=r^n(\cos n\varphi+i\sin n\varphi).
+\]
+Drugi wzór to wzór de Moivre'a. Wszystkie pierwiastki $n$-tego stopnia z $z$ mają postać
+\[
+w_k=\sqrt[n]r\,e^{i(\varphi+2k\pi)/n},\quad k=0,\ldots,n-1.
+\]
+Leżą na okręgu, rozmieszczone równomiernie. Zasadnicze twierdzenie algebry: każdy niestały wielomian o współczynnikach zespolonych ma pierwiastek zespolony; wielomian stopnia $n$ ma dokładnie $n$ pierwiastków z krotnościami.
+\ex $i=e^{i\pi/2}$. Pierwiastki kwadratowe to $e^{i\pi/4}=(1+i)/\sqrt2$ i jego przeciwieństwo. $(1+i)^4=-4$.
+\oral Moduł opisuje odległość od zera, a argument kąt. Przy mnożeniu moduły mnożymy, argumenty dodajemy. Przy pierwiastkowaniu dzielimy argument z uwzględnieniem wszystkich obrotów.
+\ask Ile wynosi $i^i$? Dla głównej gałęzi $\exp(i\log i)=e^{-\pi/2}$. Przy wielowartościowym logarytmie otrzymujemy $e^{-(\pi/2+2k\pi)}$, $k\in\mathbb Z$. To typowe dopytanie wymagające uwzględnienia gałęzi.
+
+\q{Proste i płaszczyzny w przestrzeni}{15}{B -- 3 pytania}
+\defi Prosta przez $p$ o kierunku $v\ne0$: $x=p+tv$. Płaszczyzna przez $p$ o normalnej $n\ne0$: $n\cdot(x-p)=0$, czyli $Ax+By+Cz+D=0$. Dwie proste mogą się pokrywać, być równoległe, przecinać się lub być skośne. Normalne równoległe oznaczają płaszczyzny równoległe lub identyczne. Prosta jest równoległa do płaszczyzny, gdy $v\cdot n=0$ (może w niej leżeć). Odległość punktu $q$ od płaszczyzny:
+\[
+d=\frac{|Aq_x+Bq_y+Cq_z+D|}{\sqrt{A^2+B^2+C^2}}.
+\]
+Odległość od prostej: $\|(q-p)\times v\|/\|v\|$. Kąt między normalnymi liczymy z iloczynu skalarnego; dla kąta ostrego między płaszczyznami używamy modułu iloczynu.
+\ex Płaszczyzna $x+2y+2z-3=0$, punkt $(0,0,0)$: odległość $3/\sqrt9=1$. Prosta $(t,0,0)$ przecina ją w $(3,0,0)$.
+\oral Postać parametryczna ułatwia wyznaczanie przecięcia, postać ogólna płaszczyzny odczyt normalnej i odległości.
+\ask Jak wyznaczyć płaszczyznę przez trzy niewspółliniowe punkty? Normalna to iloczyn wektorowy dwóch niezależnych wektorów między nimi.
+
+\q{Grupy}{16}{B -- 2 pytania}
+\defi Grupa $(G,*)$ ma działanie łączne, element neutralny $e$ i odwrotność każdego elementu; grupa abelowa dodatkowo przemienność. Podgrupa $H$ spełnia np. $H\ne\emptyset$ i $ab^{-1}\in H$ dla $a,b\in H$. Jest normalna, jeśli $gH=Hg$ dla każdego $g$, wtedy warstwy tworzą grupę ilorazową $G/H$. Homomorfizm $\varphi(ab)=\varphi(a)\varphi(b)$ zachowuje działanie; izomorfizm jest bijektywnym homomorfizmem. Jądro homomorfizmu jest normalne. Twierdzenie Lagrange'a dla grup skończonych: $|H|\mid|G|$. Grupa cykliczna ma generator $g$, $G=\langle g\rangle$; każda jej podgrupa jest cykliczna. Skończona grupa cykliczna rzędu $n$ jest izomorficzna z $\mathbb Z_n$.
+\ex $(\mathbb Z,+)$ jest cykliczna z generatorem 1. $(\mathbb Z_6,+)$ ma podgrupę $\{0,2,4\}$. Grupa $S_n$ to wszystkie permutacje; $(123)(45)$ jest rozkładem na rozłączne cykle, a rząd tej permutacji wynosi $\operatorname{NWW}(3,2)=6$.
+\oral Grupa modeluje odwracalne symetrie. Podgrupy i ilorazy pozwalają badać ich strukturę. Każda grupa cykliczna jest abelowa, ale nie odwrotnie.
+\ask Co to półgrupa? Zbiór z łącznym działaniem, bez wymogu elementu neutralnego i odwrotności.
+
+\q{Pierścienie}{17}{B}
+\defi Pierścień $(R,+,\cdot)$ jest grupą abelową względem dodawania, ma łączne mnożenie i obustronną rozdzielność. Często wymaga się jedynki (zależnie od przyjętej definicji). Pierścień przemienny ma przemienne mnożenie; dziedzina całkowitości to przemienny pierścień z jedynką $1\ne0$ bez dzielników zera. Ciało jest przemiennym pierścieniem, w którym każdy niezerowy element ma odwrotność. Dzielnik zera to niezerowy $a$ taki, że istnieje niezerowy $b$ z $ab=0$. Charakterystyka to najmniejsze dodatnie $n$ z $n\cdot1=0$ lub 0, jeśli takie $n$ nie istnieje. Homomorfizm pierścieni zachowuje dodawanie i mnożenie (w konwencji unitalnej także jedynkę).
+\ex $\mathbb Z$ jest dziedziną całkowitości, nie ciałem. W $\mathbb Z_6$: $2\cdot3=0$, więc są dzielniki zera. $\mathbb Z_5$ jest ciałem, charakterystyka 5, a odwrotność 2 to 3, bo $2\cdot3=1$ modulo 5.
+\oral Grupa opisuje jedno działanie, pierścień dwa. Pierścienie i ciała skończone są ważne m.in. w kodowaniu algebraicznym i kryptografii.
+\ask Kiedy $\mathbb Z_n$ jest ciałem dla $n\ge2$? Dokładnie wtedy, gdy $n$ jest liczbą pierwszą.
+
+\q{NWD i NWW; algorytm Euklidesa}{18}{C}
+\defi Największy wspólny dzielnik $\gcd(a,b)$ jest największą dodatnią liczbą dzielącą oba argumenty (przy nie obu zerowych). NWW to najmniejsza dodatnia wspólna wielokrotność dla niezerowych liczb. $\gcd(a,b)\operatorname{lcm}(a,b)=|ab|$. Algorytm Euklidesa korzysta z $\gcd(a,b)=\gcd(b,a\bmod b)$, kończy dla reszty zero. Rozszerzony algorytm wyznacza dodatkowo całkowite $u,v$ takie, że $ua+vb=\gcd(a,b)$ (tożsamość Bézouta).
+\ex $84=2\cdot30+24$, $30=24+6$, $24=4\cdot6$, więc NWD=6, NWW=420. Wstawiając wstecz: $6=30-24=3\cdot30-84$. Dla $a=7,m=26$ rozszerzony algorytm daje $7\cdot15-26\cdot4=1$, stąd odwrotność $7^{-1}\equiv15\pmod{26}$.
+\oral Euklides zamiast rozkładać na czynniki pierwsze redukuje liczby do reszt. Jest wydajny; rozszerzona wersja jest podstawą obliczania odwrotności modularnej.
+\ask Kiedy element $a$ ma odwrotność modulo $n$? Gdy $\gcd(a,n)=1$.
+
+\q{Arytmetyka modularna}{19}{C}
+\defi $a\equiv b\pmod n\iff n\mid(a-b)$. Można dodawać i mnożyć kongruencje, dzielenie wymaga odwracalności dzielnika. Funkcja Eulera $\varphi(n)$ liczy liczby od 1 do $n$ względnie pierwsze z $n$. Dla rozkładu $n=\prod p_i^{k_i}$: $\varphi(n)=n\prod(1-1/p_i)$. Twierdzenie Eulera: dla $\gcd(a,n)=1$ zachodzi $a^{\varphi(n)}\equiv1\pmod n$. Dla liczby pierwszej daje małe twierdzenie Fermata. Element pierwotny modulo $n$ jest generatorem grupy jednostek $\mathbb Z_n^\times$, gdy taki generator istnieje. Logarytm dyskretny: dla generatora $g$ i elementu $h$ znaleźć $x$ takie, że $g^x=h$ w grupie.
+\ex $\varphi(12)=12(1-1/2)(1-1/3)=4$, więc $5^4\equiv1\pmod{12}$. Modulo 7 element 3 ma potęgi $3,2,6,4,5,1$; generuje wszystkie jednostki, a logarytm dyskretny 4 przy podstawie 3 wynosi 4 modulo 6.
+\oral Reszty tworzą klasy równoważności. Odwracalność i potęgowanie modularne mają znaczenie w matematyce dyskretnej i kryptografii.
+\ask Czy każda grupa jednostek jest cykliczna? Nie, np. $\mathbb Z_8^\times=\{1,3,5,7\}$.
+
+\q{Liczby pierwsze}{20}{C}
+\defi Liczba pierwsza $p>1$ ma dokładnie dwa dodatnie dzielniki: 1 i $p$. Zasadnicze twierdzenie arytmetyki: każda liczba całkowita większa od 1 ma jednoznaczny rozkład na czynniki pierwsze z dokładnością do kolejności. Dowód Euklidesa nieskończoności liczb pierwszych: iloczyn hipotetycznie wszystkich liczb pierwszych plus 1 nie dzieli się przez żadną z nich, a musi mieć dzielnik pierwszy. Sito Eratostenesa wykreśla kolejne wielokrotności liczb pierwszych zaczynając od $p^2$, aż do $\sqrt N$. Funkcja $\pi(x)$ liczy liczby pierwsze $\le x$; twierdzenie o liczbach pierwszych: $\pi(x)\sim x/\ln x$, gdy $x\to\infty$. Postulat Bertranda: dla całkowitego $n>1$ istnieje pierwsza $p$ z $n<p<2n$.
+\ex Do 20 pozostają $2,3,5,7,11,13,17,19$. Liczba 91 nie jest pierwsza, bo $91=7\cdot13$.
+\oral Liczby pierwsze są atomami mnożenia liczb naturalnych. Test dzielników do pierwiastka wystarcza do prostego sprawdzenia pierwszości, ale nie jest wydajny dla bardzo dużych liczb.
+\ask Czy 1 jest pierwsza? Nie; wyłączenie 1 zapewnia jednoznaczność rozkładu.
+
+
+\q{Przestrzeń probabilistyczna}{21}{C}
+\defi Przestrzeń probabilistyczna to $(\Omega,\mathcal F,P)$, gdzie $\Omega$ jest przestrzenią zdarzeń elementarnych, $\mathcal F$ sigma-ciałem podzbiorów ($\Omega\in\mathcal F$, domknięcie na dopełnienia i przeliczalne sumy), a $P$ miarą prawdopodobieństwa: $P(A)\ge0$, $P(\Omega)=1$, dla parami rozłącznych $A_i$ mamy $P(\bigcup A_i)=\sum P(A_i)$. Wynika stąd $P(A^c)=1-P(A)$, $P(A\cup B)=P(A)+P(B)-P(A\cap B)$. Dla jednakowo prawdopodobnych wyników skończonych $P(A)=|A|/|\Omega|$. Prawdopodobieństwo geometryczne przy jednostajnym rozkładzie jest stosunkiem miar (np. pól). W schemacie Bernoulliego wykonujemy niezależne próby sukcesu z prawdopodobieństwem $p$; liczba sukcesów $X$ ma $P(X=k)=\binom nkp^k(1-p)^{n-k}$.
+\ex Przy dwóch rzutach uczciwą monetą przestrzeń ma cztery równoprawdopodobne wyniki; dokładnie jeden orzeł ma prawdopodobieństwo $1/2$. Przy losowaniu punktu jednostajnie z kwadratu jednostkowego prawdopodobieństwo trafienia do jego lewej połowy to $1/2$.
+\oral Model odróżnia wyniki doświadczenia, zdarzenia oraz miarę, która przypisuje im prawdopodobieństwa.
+\ask Czy zdarzenie o prawdopodobieństwie zero jest niemożliwe? Nie: w rozkładzie ciągłym pojedynczy punkt może mieć prawdopodobieństwo 0.
+
+\q{Dyskretne i ciągłe rozkłady prawdopodobieństwa}{22}{A -- 4 pytania}
+\defi Zmienna losowa $X:\Omega\to\mathbb R$ jest mierzalna; jej rozkład $\mu_X(B)=P(X\in B)$. Dystrybuanta $F_X(x)=P(X\le x)$ jest niemalejąca, prawostronnie ciągła, z granicami 0 i 1. Rozkład dyskretny opisuje funkcja masy $p_k=P(X=x_k)$, $\sum p_k=1$. Rozkład absolutnie ciągły ma gęstość $f\ge0$, $\int f=1$, $F(x)=\int_{-\infty}^x f(t)dt$. Wówczas $P(a<X\le b)=F(b)-F(a)$.
+\[
+\begin{array}{ll}
+\mathrm{Bin}(n,p):&\binom nkp^k(1-p)^{n-k},\\
+\mathrm{Geom}(p):&p(1-p)^{k-1},\ k\ge1,\\
+\mathrm{Pois}(\lambda):&e^{-\lambda}\lambda^k/k!,\\
+U(a,b):&f=1/(b-a)\ \text{na }[a,b],\\
+\mathrm{Exp}(\lambda):&f(x)=\lambda e^{-\lambda x},\ x\ge0,\\
+N(\mu,\sigma^2):&f(x)=\frac{1}{\sigma\sqrt{2\pi}}\exp[-(x-\mu)^2/(2\sigma^2)] .
+\end{array}
+\]
+Wartość oczekiwana to $\sum x_kp_k$ lub $\int xf(x)dx$, wariancja $E[(X-EX)^2]=EX^2-(EX)^2$. Dla normalnego standaryzacja $Z=(X-\mu)/\sigma$ ma $N(0,1)$.
+\ex Dla $X\sim\mathrm{Pois}(2)$ mamy $P(X=0)=e^{-2}$, $EX=\operatorname{Var}X=2$. Dla $U(0,1)$: $P(X\le0.3)=0.3$.
+\oral Rozkład opisuje prawdopodobieństwa wszystkich wartości lub przedziałów zmiennej. Dyskretny ma masy punktowe, absolutnie ciągły gęstość.
+\ask Czy gęstość może być większa od 1? Tak; całka, a nie wartość gęstości, jest prawdopodobieństwem.
+
+\q{Prawa wielkich liczb i centralne twierdzenie graniczne}{23}{A -- 5 pytań}
+\defi Dla niezależnych, jednakowo rozłożonych $X_i$ z $E|X_i|<\infty$ i $\mu=EX_i$ średnia $\bar X_n=n^{-1}\sum X_i$ zbiega według słabego PWL w prawdopodobieństwie do $\mu$, według mocnego PWL prawie na pewno. Nierówność Czebyszewa dla skończonej wariancji:
+\[
+P(|X-EX|\ge\varepsilon)\le\frac{\operatorname{Var}X}{\varepsilon^2}.
+\]
+Przy i.i.d. i wariancji $\sigma^2$ mamy $\operatorname{Var}(\bar X_n)=\sigma^2/n$, więc nierówność dowodzi słabego PWL. CTG Lindeberga-Levy'ego przy i.i.d. oraz $0<\sigma^2<\infty$:
+\[
+\frac{\sum_{i=1}^nX_i-n\mu}{\sigma\sqrt n}
+\xrightarrow{d}N(0,1).
+\]
+Twierdzenie de Moivre'a-Laplace'a jest szczególnym przypadkiem dla sum zmiennych Bernoulliego: standaryzowane $\mathrm{Bin}(n,p)$ zbiega do normalnego dla ustalonego $0<p<1$.
+\ex Przy 100 rzutach uczciwą monetą liczba orłów ma średnią 50 i odchylenie 5. CTG daje przybliżony rozkład normalny liczby sukcesów, najlepiej z poprawką ciągłości.
+\oral PWL mówi, do czego dąży średnia, natomiast CTG opisuje rozkład jej odchylenia od wartości oczekiwanej w skali $\sqrt n$. Stąd przedziały ufności i wiele testów asymptotycznych.
+\ask Czy CTG oznacza, że same dane stają się normalne? Nie, dotyczy odpowiednio standaryzowanej sumy lub średniej.
+
+\q{Prawdopodobieństwo warunkowe i zależność}{24}{B}
+\defi Dla $P(B)>0$, $P(A|B)=P(A\cap B)/P(B)$. Zdarzenia $A_1,\ldots,A_n$ są wzajemnie niezależne, jeżeli iloczyn prawdopodobieństw równa się prawdopodobieństwu przecięcia dla każdego niepustego podzbioru indeksów. Niezależność parami jest słabsza. Dla rozłącznego zupełnego podziału $\{B_i\}$:
+\[
+P(A)=\sum_iP(A|B_i)P(B_i),\quad
+P(B_j|A)=\frac{P(A|B_j)P(B_j)}{\sum_iP(A|B_i)P(B_i)}.
+\]
+Warunkowa wartość oczekiwana $E[X|\mathcal G]$ dla $X$ całkowalnej jest $\mathcal G$-mierzalną zmienną $Y$ spełniającą $\int_G Y\,dP=\int_GX\,dP$ dla $G\in\mathcal G$, jednoznaczną prawie na pewno. Własności: liniowość, monotoniczność, $E(E[X|\mathcal G])=EX$, wyłączanie znanego czynnika (gdy całkowalność zachowana), własność wieży dla zagnieżdżonych sigma-ciał.
+\ex Fabryka A wytwarza 60\% produktów z 1\% wadliwych, B 40\% z 3\% wadliwych. $P(B|\text{wada})=0.012/(0.006+0.012)=2/3$.
+\oral Warunkowanie aktualizuje wiedzę na podstawie informacji. Wartość oczekiwana warunkowa jest najlepszym przybliżeniem kwadratowym zmiennej o skończonym drugim momencie na podstawie danej informacji.
+\ask Czy rozłączność oznacza niezależność? Nie, dla zdarzeń o dodatnich prawdopodobieństwach jest odwrotnie.
+
+\q{Model matematyczny i jego weryfikacja}{25}{B}
+\defi Model jest uproszczonym matematycznym opisem zjawiska: zmienne stanu, parametry, założenia, równania, warunki początkowe. Budowa: określenie celu, wybór mechanizmu, estymacja parametrów, weryfikacja poprawności obliczeń i walidacja względem danych niezależnych od dopasowania, analiza wrażliwości i ograniczeń.
+Model Malthusa: $N'(t)=rN(t)$, $N(t)=N_0e^{rt}$; dyskretnie $N_{t+1}=(1+r)N_t$. Model Verhulsta:
+\[
+N'=rN(1-N/K),\qquad N(t)=\frac{K}{1+(K/N_0-1)e^{-rt}}.
+\]
+$K$ to pojemność środowiska. Dyskretny model ma np. $N_{t+1}=N_t+rN_t(1-N_t/K)$. Klasyczna mapa logistyczna to $x_{t+1}=\rho x_t(1-x_t)$; zależnie od $\rho$ może wykazywać bifurkacje i chaos.
+\ex Przy $N_0=100,r=0.05,K=500$, początkowy przyrost według Verhulsta wynosi $4$ jednostki na jednostkę czasu; Malthus daje 5.
+\oral Model nie jest rzeczywistością: oceniam, czy założenia są rozsądne, parametry identyfikowalne, a prognozy zgodne z nowymi obserwacjami. W mojej pracy analogicznie oddzielam trening od testowania na przyszłych danych.
+\ask Weryfikacja a walidacja? Pierwsza sprawdza poprawność implementacji równania, druga adekwatność modelu do zjawiska.
+
+\q{Podstawy kombinatoryki}{26}{B}
+\defi Reguła sumy dla rozłącznych możliwości, reguła iloczynu dla kolejnych niezależnych od wyboru liczebności etapów. Permutacja $n$ różnych elementów jest bijekcją; liczba $n!$. Wariacja bez powtórzeń to iniekcja z $k$ pozycji do $n$ obiektów: $n!/(n-k)!$. Wariacja z powtórzeniami to dowolna funkcja z $k$ pozycji do $n$ obiektów: $n^k$. Kombinacja to $k$-elementowy podzbiór, liczba $\binom nk=n!/[k!(n-k)!]$; uzasadnienie: dzielimy wariacje przez $k!$, bo kolejność nie ma znaczenia. Kombinacje z powtórzeniami: $\binom{n+k-1}{k}$ (metoda gwiazdek i kresek). Rozmieszczenie $n$ rozróżnialnych obiektów w oznaczonych kategoriach o liczebnościach $n_i$:
+\[
+\binom{n}{n_1,\ldots,n_k}=\frac{n!}{n_1!\cdots n_k!}.
+\]
+\ex PIN 4-cyfrowy: $10^4$ wariacji z powtórzeniami. Komisja 3 osób z 10: $\binom{10}{3}=120$. Przydział 5 osób do oznaczonych grup 2 i 3: $5!/(2!3!)=10$.
+\oral Kluczowe są dwa pytania: czy kolejność ma znaczenie oraz czy element może powtórzyć się.
+\ask Skąd $n!$? Pierwszą pozycję można obsadzić na $n$ sposobów, drugą na $n-1$, itd.
+
+\q{Modelowanie w epidemiologii}{27}{C}
+\defi Modele kompartmentowe dzielą populację na podatnych $S$, zakażonych $I$, ozdrowieńców/uodpornionych $R$ i ewentualnie narażonych $E$ (zakażonych, ale jeszcze niezakaźnych). Przy stałej populacji $N$, jednorodnym mieszaniu, parametrach $\beta$ kontaktu i $\gamma$ zdrowienia:
+\[
+\begin{array}{ll}
+SI:& S'=-\beta SI/N,\ I'=\beta SI/N;\\
+SIS:& S'=-\beta SI/N+\gamma I,\ I'=\beta SI/N-\gamma I;\\
+SIR:& S'=-\beta SI/N,\ I'=\beta SI/N-\gamma I,\ R'=\gamma I;\\
+SEIR:& S'=-\beta SI/N,\ E'=\beta SI/N-\alpha E,\\
+& I'=\alpha E-\gamma I,\ R'=\gamma I.
+\end{array}
+\]
+W SIR początkowa liczba reprodukcyjna przy w pełni podatnej populacji wynosi $R_0=\beta/\gamma$; aktualnie $R_t=R_0 S/N$. Gdy $R_t>1$, liczba zakaźnych rośnie.
+\ex $\beta=0.3,\gamma=0.1$ dziennie daje $R_0=3$. Liczba zakaźnych w SIR zaczyna maleć, gdy $S/N<1/3$, przy założeniu modelu.
+\oral SI nie przewiduje wyzdrowienia, SIS dopuszcza powrót do podatnych, SIR odporność, SEIR dodatkowy okres utajenia. Modele służą do badania scenariuszy, nie są dokładnymi prognozami bez kalibracji.
+\ask Jakie ograniczenia? Założenie jednorodnych kontaktów, stałych parametrów i pełnych danych często nie jest realistyczne.
+
+\q{Praktyczne zastosowania grafów}{28}{B -- 2 pytania}
+\defi Graf $G=(V,E)$ składa się z wierzchołków i krawędzi (mogą być skierowane lub ważone). Najkrótsza ścieżka: algorytm Dijkstry przy nieujemnych wagach utrzymuje odległości od źródła, wybiera nieodwiedzony wierzchołek z najmniejszą odległością i relaksuje krawędzie $d(v)\leftarrow\min(d(v),d(u)+w(u,v))$. Z kopcem binarnym typowo $O((|V|+|E|)\log|V|)$. Minimalne drzewo spinające w spójnym grafie nieskierowanym: Kruskal sortuje krawędzie, dodaje je, jeśli nie tworzą cyklu ($O(|E|\log|E|)$); Prim rozbudowuje drzewo najtańszą krawędzią do nowego wierzchołka. Oba dokładne. TSP szuka najtańszego cyklu Hamiltona odwiedzającego każdy punkt. Enumeracja tras ma złożoność silniową; najbliższy sąsiad i metoda najtańszego łącza są szybszymi heurystykami, bez gwarancji optimum w ogólności.
+\ex Drogi A--B koszt 2, A--C koszt 6, B--C koszt 3. Dijkstra od A wybiera B i poprawia koszt do C z 6 na 5. Kruskal wybiera AB i BC, koszt drzewa 5.
+\oral Najkrótsza ścieżka dotyczy dwóch punktów, MST najtańszej sieci łączącej wszystkie punkty, a TSP zamkniętej trasy odwiedzającej wszystkie punkty.
+\ask Czy Dijkstra działa dla ujemnych wag? Nie w ogólności; np. Bellman-Ford dopuszcza ujemne krawędzie przy braku osiągalnych cykli ujemnych.
+
+\q{Miary struktury zbiorowości i współzależności}{29}{B}
+\defi Miary położenia: średnia $\bar x=\sum x_i/n$, mediana, dominanta, kwantyle. Miary dyspersji: rozstęp, rozstęp międzykwartylowy, wariancja próbki $s^2=\sum(x_i-\bar x)^2/(n-1)$, odchylenie $s$, współczynnik zmienności $s/|\bar x|$ przy sensownej skali ilorazowej i niezerowej średniej. Dla momentów centralnych empirycznych $m_k=n^{-1}\sum(x_i-\bar x)^k$ skośność to $m_3/m_2^{3/2}$, kurtoza $m_4/m_2^2$ (nadmiar minus 3). Miara koncentracji np. współczynnik Giniego dla nieujemnych danych. Korelacja Pearsona:
+\[
+r=\frac{\sum(x_i-\bar x)(y_i-\bar y)}
+{\sqrt{\sum(x_i-\bar x)^2\sum(y_i-\bar y)^2}}.
+\]
+Spearman to korelacja rang, mierzy monotoniczną współzależność.
+\ex Dane $1,2,3,100$: średnia 26.5, mediana 2.5. Mediana jest odporniejsza na wartość odstającą. Jeśli $Y=2X+1$ i $X$ nie jest stałe, korelacja Pearsona wynosi 1.
+\oral Miary opisowe streszczają rozkład, a korelacja opisuje współzależność, nie przyczynowość. W szeregach czasowych dodatnia korelacja cen może wynikać ze wspólnego trendu.
+\ask Czym różni się wariancja od odchylenia? Wariancja ma kwadrat jednostki, odchylenie tę samą jednostkę co dane.
+
+\q{Regresja liniowa i ocena dopasowania}{30}{B}
+\defi Model prosty $Y_i=\beta_0+\beta_1x_i+\varepsilon_i$. MNK minimalizuje $RSS=\sum(y_i-\hat y_i)^2$. Dla modelu z wyrazem wolnym:
+\[
+\hat\beta_1=\frac{\sum(x_i-\bar x)(y_i-\bar y)}{\sum(x_i-\bar x)^2},\quad
+\hat\beta_0=\bar y-\hat\beta_1\bar x.
+\]
+W wersji wielowymiarowej $\hat\beta=(X^TX)^{-1}X^Ty$ dla pełnego rzędu kolumnowego. Zakładamy poprawną postać średniej, $E(\varepsilon|X)=0$, brak doskonałej współliniowości; klasyczne wnioskowanie dodatkowo stałą wariancję i niezależność (normalność błędów daje dokładne testy małopróbkowe). 
+\[
+R^2=1-\frac{RSS}{\sum(y_i-\bar y)^2}
+\]
+dla modelu z wyrazem wolnym. Analizujemy również reszty, RMSE, skorygowane $R^2$, testy współczynników i błędy poza próbą.
+\ex Dla punktów $(1,2),(2,4),(3,6)$ otrzymujemy $\hat y=2x$, RSS=0, $R^2=1$.
+\oral Regresja opisuje zależność warunkowej średniej od zmiennych objaśniających. Współczynnik nachylenia mówi o zmianie oczekiwanej wartości $Y$ przy zmianie $X$ o jednostkę, ceteris paribus.
+\ask Czy wysokie $R^2$ gwarantuje dobrą prognozę? Nie, konieczna jest walidacja poza próbą i kontrola założeń.
+
+\q{Analiza dynamiki zjawisk i trendy}{31}{C}
+\defi Szereg czasowy $y_t$ opisuje obserwacje uporządkowane w czasie. Zmiany absolutne $\Delta_t=y_t-y_{t-1}$, indeksy łańcuchowe $i_t=y_t/y_{t-1}$ (niezerowy mianownik), indeksy jednopodstawowe $y_t/y_0$. Dekompozycja addytywna $y_t=T_t+S_t+R_t$ rozdziela trend, sezonowość i resztę (czasem dodatkowo cykl); multiplikatywna $y_t=T_tS_tR_t$ jest możliwa dla odpowiednich dodatnich danych. Metoda mechaniczna: średnia ruchoma $MA_t=k^{-1}\sum_{j=0}^{k-1}y_{t-j}$ wygładza krótkookresowe zmiany; można też użyć średnich centrowanych do opisu historycznego. Metody analityczne: dopasowanie trendu liniowego $a+bt$, wielomianowego, wykładniczego $ae^{bt}$, np. metodą MNK.
+\ex Dane 10,12,14,16 mają 3-okresowe średnie ruchome 12,14, a trend liniowy $8+2t$, gdy $t=1,\ldots,4$.
+\oral Analiza dynamiki wyodrębnia regularności czasowe. W prognozowaniu nie używam przyszłych danych do cech: średnia centrowana powodowałaby wyciek informacji, jeśli liczona dla chwili prognozy.
+\ask Czym trend różni się od sezonowości? Trend to długookresowy kierunek, sezonowość to regularnie powtarzające się wahania w określonym kalendarzowym okresie.
+
+\q{Estymacja parametrów rozkładu}{32}{B}
+\defi Estymator $\hat\theta=T(X_1,\ldots,X_n)$ jest statystyką służącą do szacowania nieznanego parametru $\theta$. Nieobciążoność: $E_\theta\hat\theta=\theta$; zgodność: $\hat\theta\xrightarrow{P}\theta$; efektywność oznacza małą wariancję w porównywanej klasie estymatorów. Błąd średniokwadratowy $MSE=\operatorname{Var}(\hat\theta)+\operatorname{Bias}(\hat\theta)^2$. Metoda momentów przyrównuje momenty próbki do teoretycznych; metoda największej wiarygodności maksymalizuje $L(\theta)=\prod_i f_\theta(x_i)$ dla i.i.d. lub odpowiednią łączną wiarygodność przy zależności. Zwykle maksymalizujemy $\ell=\log L$.
+\ex Dla Bernoulliego $L(p)=p^{\sum x_i}(1-p)^{n-\sum x_i}$. Pochodna $\ell$ daje $\hat p=\bar x$ (również na granicach 0 i 1). Dla wariancji normalnej przy nieznanej średniej MLE dzieli przez $n$, a estymator nieobciążony przez $n-1$.
+\oral Estymacja punktowa daje jedną ocenę parametru, przedziałowa zakres wyznaczony metodą o zadanym poziomie pokrycia. Nieobciążoność nie oznacza braku błędów w pojedynczej próbie.
+\ask Czy estymator obciążony może być lepszy? Tak, jeśli zmniejszenie wariancji przeważa kwadrat obciążenia w MSE.
+
+\q{Weryfikacja hipotez statystycznych}{33}{B}
+\defi Hipoteza zerowa $H_0$ i alternatywna $H_1$. Statystyka testowa ma znany lub przybliżony rozkład przy $H_0$. Ustalamy poziom istotności $\alpha$, obszar krytyczny lub obliczamy wartość $p$: przy $H_0$ prawdopodobieństwo uzyskania wyniku co najmniej tak ekstremalnego jak zaobserwowany, zgodnie z kierunkiem testu. Jeśli $p\le\alpha$, odrzucamy $H_0$. Błąd I rodzaju: odrzucenie prawdziwej $H_0$; błąd II rodzaju: nieodrzucenie fałszywej $H_0$; moc $1-\beta$. Dobór testu zależy od skali pomiaru, projektu i założeń.
+\[
+t=\frac{\bar X-\mu_0}{s/\sqrt n}
+\]
+ma rozkład Studenta o $n-1$ stopniach swobody dla i.i.d. próbki normalnej pod $H_0$.
+\ex Dla $n=25,\bar x=102,s=5,\mu_0=100$, $t=2$. Dwustronna wartość $p$ jest nieco większa niż 0.05; nie odrzucamy $H_0$ na tym poziomie.
+\oral Nieodrzucenie hipotezy nie oznacza udowodnienia jej prawdziwości. Istotność statystyczna nie musi oznaczać istotności praktycznej, dlatego podaję też wielkość efektu i przedział ufności.
+\ask Czy $p=0.03$ znaczy, że hipoteza zerowa jest prawdziwa z prawdopodobieństwem 3\%? Nie.
+
+\q{Modelowanie równaniami różniczkowymi}{34}{B -- 2 pytania}
+\defi Równanie różniczkowe zwyczajne wiąże funkcję $y(t)$ z jej pochodnymi, rząd to najwyższa pochodna. Typy: rozdzielne $y'=a(t)b(y)$, liniowe I rzędu $y'+p(t)y=q(t)$, liniowe II rzędu $y''+ay'+by=g(t)$, nieliniowe. Przy rozdzielnym całkujemy $dy/b(y)=a(t)dt$ (osobno rozwiązania stałe z $b(y)=0$); dla liniowego stosujemy czynnik całkujący $\mu(t)=e^{\int p(t)dt}$. Dla II rzędu jednorodnego o stałych współczynnikach rozwiązujemy równanie charakterystyczne $\lambda^2+a\lambda+b=0$; pierwiastki wielokrotne lub zespolone dają odpowiednie dodatkowe czynniki $t$ lub sinus/kosinus. Zagadnienie początkowe zadaje wartości $y(t_0)$ i potrzebnych pochodnych. Lokalną jednoznaczność zapewniają np. ciągłość prawej strony i lokalny warunek Lipschitza względem $y$.
+\ex Prawo stygnięcia Newtona: $T'=-k(T-T_a)$, $T(t)=T_a+(T_0-T_a)e^{-kt}$. Dla $T_0=80,T_a=20,k=0.1$ po 10 jednostkach $T=20+60e^{-1}$. Malthus i Verhulst opisano w pytaniu 25.
+\oral Równania różniczkowe modelują zmianę stanu w czasie ciągłym, a warunek początkowy wybiera rozwiązanie pasujące do sytuacji.
+\ask Czy każde równanie ma jawne rozwiązanie? Nie, stosuje się np. metody Eulera i Rungego-Kutty.
+
+\q{Układy równań różniczkowych}{35}{B}
+\defi Układ liniowy o stałych współczynnikach ma postać $\mathbf x'=A\mathbf x+\mathbf b(t)$. Jednorodne rozwiązanie $\mathbf x(t)=e^{At}\mathbf x_0$, gdzie $e^{At}=\sum_{k\ge0}(At)^k/k!$. Gdy $A$ ma bazę wektorów własnych, rozwiązanie jest kombinacją $e^{\lambda_i t}v_i$. Ogólnie stosujemy macierz wykładniczą, także przy niediagonalizowalności. Niejednorodne rozwiązanie z wariacją stałych:
+\[
+\mathbf x(t)=e^{At}\mathbf x_0+\int_0^t e^{A(t-s)}\mathbf b(s)\,ds.
+\]
+Równanie skalarne II rzędu przekształcamy do układu I rzędu przez $x_1=y,x_2=y'$. Stabilność asymptotyczna zera liniowego układu jednorodnego zachodzi, gdy wszystkie wartości własne mają ujemne części rzeczywiste. Model Lotki-Volterry jest nieliniowy: $x'=ax-bxy$, $y'=-cy+dxy$.
+\ex Dla $A=\operatorname{diag}(-1,-2)$ i stanu $(2,3)$ rozwiązanie to $(2e^{-t},3e^{-2t})$. W modelu mieszania roztworów bilans soli w zbiorniku to dopływ soli minus odpływ, np. $s'=q_{\rm in}c_{\rm in}-q_{\rm out}s/V$.
+\oral Układy modelują wzajemnie zależne zmienne, np. stężenia w kilku zbiornikach lub liczebności gatunków.
+\ask Dlaczego Lotka-Volterra nie jest układem liniowym? Zawiera iloczyn $xy$.
+
+\q{Równania różnicowe}{36}{C}
+\defi Równanie różnicowe łączy wartości ciągu w różnych krokach czasu. Operator różnicy $\Delta x_t=x_{t+1}-x_t$, operator sumowania jest dyskretną operacją odwrotną do różnicowania z dokładnością do stałej: $x_t=x_0+\sum_{j=0}^{t-1}\Delta x_j$. Liniowe równanie rzędu $n$ ma postać $x_{t+n}+a_1x_{t+n-1}+\cdots+a_nx_t=b_t$. Dla jednorodnego ze stałymi współczynnikami korzystamy z wielomianu charakterystycznego; dla różnych pierwiastków rozwiązania to kombinacje $\lambda_i^t$, dla wielokrotności dodatkowe potęgi $t$. Niejednorodne rozwiązanie to suma jednorodnego i szczególnego. Dyskretny Malthus: $N_{t+1}=(1+r)N_t$. Dyskretny Verhulst: $N_{t+1}=N_t+rN_t(1-N_t/K)$.
+\ex $x_{t+1}=0.8x_t+10$, punkt stały $x^*=50$, $x_t=50+(x_0-50)0.8^t$. Może opisywać zasób środków trwałych z amortyzacją 20\% i stałą odnową 10 jednostek.
+\oral Model pajęczynowy: podaż reaguje na cenę z poprzedniego okresu, popyt na aktualną. Dla $D_t=a-bp_t$, $S_t=c+dp_{t-1}$ równowaga daje $p_t=(a-c)/b-(d/b)p_{t-1}$; zbieżność dla $|d/b|<1$.
+\ask Jaka jest różnica względem równania różniczkowego? Czas dyskretny zamiast ciągłego, różnice zamiast pochodnych.
+
+\q{Numeryczne wyznaczanie miejsc zerowych}{37}{A -- 2 pytania}
+\defi Dla ciągłej $f$ na $[a,b]$ z $f(a)f(b)<0$ istnieje co najmniej jedno zero (twierdzenie o wartości pośredniej). Bisekcja: wybieramy $c=(a+b)/2$, jeśli $f(c)=0$ kończymy; w przeciwnym razie zachowujemy połowę, na której końce mają przeciwne znaki. Po $k$ podziałach przedział ma długość $(b-a)/2^k$, a błąd jego środka jest nie większy od połowy tej długości. Regula falsi zamiast środka wybiera przecięcie siecznej z osią:
+\[
+c=\frac{af(b)-bf(a)}{f(b)-f(a)}.
+\]
+Następnie aktualizuje przedział według znaku. Regula falsi często przyspiesza, lecz może długo utrzymywać jeden koniec przedziału. Stop na podstawie tolerancji długości przedziału, reszty i limitu iteracji.
+\ex $f(x)=x^2-2$ na $[1,2]$. Bisekcja daje 1.5, $f=0.25$, więc $[1,1.5]$; potem 1.25, $f<0$, więc $[1.25,1.5]$. Regula falsi w pierwszym kroku daje $4/3$.
+\oral Obie metody gwarantują zachowanie przedziału zawierającego zero przy spełnieniu założeń. Bisekcja ma prosty i przewidywalny błąd.
+\ask Co jeśli funkcja nie zmienia znaku? Zero może istnieć, np. $x^2$; te metody nie gwarantują wtedy jego znalezienia.
+
+\q{Interpolacja wielomianowa}{38}{A -- wspólne zagadnienie}
+\defi Dla $n+1$ parami różnych węzłów $x_0,\ldots,x_n$ i wartości $y_i$ istnieje dokładnie jeden wielomian stopnia $\le n$ taki, że $P(x_i)=y_i$. Wzór Lagrange'a:
+\[
+P(x)=\sum_{i=0}^n y_iL_i(x),\quad
+L_i(x)=\prod_{j\ne i}\frac{x-x_j}{x_i-x_j}.
+\]
+$L_i(x_j)=\delta_{ij}$, więc konstrukcja spełnia warunki. Jedyność: różnica dwóch takich wielomianów miałaby $n+1$ różnych zer i stopień $\le n$, zatem jest zerowa. Dla funkcji $n+1$ razy różniczkowalnej błąd w odpowiednim przedziale:
+\[
+f(x)-P(x)=\frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{i=0}^n(x-x_i).
+\]
+\ex Punkty $(0,1),(1,3),(2,7)$ dają $P(x)=x^2+x+1$. Można to sprawdzić przez podstawienie wszystkich węzłów. Interpolacja w środku przedziału daje $P(1.5)=4.75$.
+\oral Interpolacja wymusza dokładne przejście przez węzły; regresja ma opisać zależność mimo szumu, nie musi przechodzić przez każdy punkt. Przy wielu węzłach wielomian wysokiego stopnia może oscylować (zjawisko Rungego), dlatego stosuje się splajny.
+\ask Czy 3 punkty zawsze wyznaczają wielomian stopnia dokładnie 2? Nie, stopnia co najwyżej 2; mogą leżeć na prostej.
+
+
+\clearpage
+\part{Specjalność Analityka Danych}
+\q{Pseudoodwrotność Moore'a-Penrose'a}{AD 1}{B}
+\defi Dla każdej macierzy $A\in\mathbb R^{m\times n}$ istnieje dokładnie jedna pseudoodwrotność $A^+\in\mathbb R^{n\times m}$ spełniająca cztery warunki Penrose'a:
+\[
+AA^+A=A,\quad A^+AA^+=A^+,\quad
+(AA^+)^T=AA^+,\quad (A^+A)^T=A^+A.
+\]
+Dla macierzy zespolonych używa się sprzężenia hermitowskiego zamiast transpozycji. Jeśli $A=U\Sigma V^T$ to rozkład SVD, $A^+=V\Sigma^+U^T$, gdzie odwracamy dodatnie wartości singularne, a zera pozostawiamy zerami. Przy pełnym rzędzie kolumnowym $A^+=(A^TA)^{-1}A^T$, przy pełnym rzędzie wierszowym $A^+=A^T(AA^T)^{-1}$. Dla odwracalnej macierzy kwadratowej $A^+=A^{-1}$. $AA^+$ jest projekcją ortogonalną na obraz $A$, $A^+A$ na przestrzeń wierszy.
+\ex $A=(1\quad1)$ daje $A^+=(1/2,1/2)^T$. Układ $x_1+x_2=4$ ma nieskończenie wiele rozwiązań, a pseudoodwrotność wybiera $(2,2)$ o minimalnej normie.
+\oral $x^*=A^+b$ jest rozwiązaniem minimalizującym $\|Ax-b\|_2$, a spośród nich ma najmniejszą normę euklidesową. To narzędzie do układów osobliwych, regresji i problemów niedookreślonych.
+\ask Dlaczego nie zawsze korzystać z $(A^TA)^{-1}$? Macierz może być osobliwa; SVD umożliwia obliczenie pseudoodwrotności bez tego założenia.
+
+\q{Twierdzenie Gerszgorina}{AD 2}{C}
+\defi Dla $A\in\mathbb C^{n\times n}$ każda jej wartość własna $\lambda$ należy do sumy domkniętych dysków
+\[
+D_i=\{z:|z-a_{ii}|\le R_i\},\qquad R_i=\sum_{j\ne i}|a_{ij}|.
+\]
+Analogiczna wersja kolumnowa wynika z zastosowania do $A^T$. Uzasadnienie: wybieramy największą co do modułu współrzędną $v_i$ niezerowego wektora własnego. Z $Av=\lambda v$ otrzymujemy $(\lambda-a_{ii})v_i=\sum_{j\ne i}a_{ij}v_j$, więc po podzieleniu i nierówności trójkąta $|\lambda-a_{ii}|\le R_i$. Jeśli suma $k$ dysków tworzy składową odseparowaną od pozostałych, zawiera dokładnie $k$ wartości własnych z krotnościami. Ścisła dominacja diagonalna oznacza, że zero nie należy do żadnego dysku, więc macierz jest nieosobliwa.
+\ex $A=\begin{pmatrix}4&1\\2&8\end{pmatrix}$. Dyski mają środki 4 i 8, promienie 1 i 2; są rozłączne, każdy zawiera jedną wartość własną. Macierz jest odwracalna.
+\oral Twierdzenie lokalizuje wartości własne bez obliczania wielomianu charakterystycznego. Jeśli wszystkie dyski leżą w lewej półpłaszczyźnie, układ liniowy $\dot x=Ax$ jest asymptotycznie stabilny.
+\ask Czy każda liczba z dysku jest wartością własną? Nie, dyski dają obszar zawierający spektrum, nie jego dokładny opis.
+
+\q{Ortogonalizacja Grama-Schmidta i rozkład QR}{AD 3}{A -- 4 pytania}
+\defi Dla niezależnych wektorów $a_1,\ldots,a_n$ w przestrzeni z iloczynem skalarnym tworzymy ortonormalne $q_i$:
+\[
+u_i=a_i-\sum_{j<i}\langle a_i,q_j\rangle q_j,\qquad
+q_i=\frac{u_i}{\|u_i\|}.
+\]
+Wektory $u_i$ są ortogonalne; odejmujemy rzuty na już utworzone kierunki. Jeżeli $A$ ma niezależne kolumny, zredukowany rozkład QR ma $A=QR$, $Q^TQ=I$, $R$ górnotrójkątna, $r_{ji}=q_j^Ta_i$ dla $j\le i$, $r_{ii}=\|u_i\|>0$. QR pomaga rozwiązać MNK: zamiast równań normalnych rozwiązujemy $Rx=Q^Tb$. Numerycznie modyfikowana wersja GS jest stabilniejsza od klasycznej, często używa się też odbić Householdera.
+\ex $a_1=(1,1)^T,a_2=(1,0)^T$. $q_1=(1,1)^T/\sqrt2$, $u_2=(1/2,-1/2)^T$, $q_2=(1,-1)^T/\sqrt2$. Stąd
+\[
+Q=\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix},\quad
+R=\begin{pmatrix}\sqrt2&1/\sqrt2\\0&1/\sqrt2\end{pmatrix}.
+\]
+\oral Ortogonalizacja zmienia bazę, ale zachowuje przestrzeń rozpiętą. Wygodna baza ortonormalna upraszcza rzuty, obliczenia długości i MNK.
+\ask Co gdy $u_i=0$? Wektor jest liniowo zależny od wcześniejszych, nie można go znormalizować; należy uwzględnić rząd.
+
+\q{Logika rozmyta}{AD 4}{C}
+\defi W klasycznej teorii zbiorów funkcja charakterystyczna przyjmuje 0 lub 1. Zbiór rozmyty $A$ opisuje funkcja przynależności $\mu_A:X\to[0,1]$. Stopień przynależności nie jest automatycznie prawdopodobieństwem: opisuje stopień spełnienia pojęcia. Typowe operacje Zadeha: $\mu_{A\cap B}=\min(\mu_A,\mu_B)$, $\mu_{A\cup B}=\max(\mu_A,\mu_B)$, $\mu_{A^c}=1-\mu_A$. Możliwe są inne t-normy i t-konormy. System wnioskowania: fuzzyfikacja danych, reguły JEŻELI--TO, agregacja konsekwencji, defuzzyfikacja, np. metodą środka ciężkości $\int z\mu(z)dz/\int\mu(z)dz$ przy niezerowym mianowniku.
+\ex Dla temperatury 25 stopni funkcja przynależności do ,,ciepło'' może wynosić 0.7, do ,,gorąco'' 0.3. Reguła ,,jeśli gorąco, zwiększ wentylację'' aktywuje się częściowo.
+\oral Logika rozmyta jest przydatna, gdy granice pojęć nie są ostre: sterowanie, systemy eksperckie, klasyfikacja lub ocena ryzyka. Reguły można opisać językiem eksperta i przeliczać liczbowo.
+\ask Różnica względem prawdopodobieństwa? Prawdopodobieństwo opisuje niepewność zdarzeń, przynależność rozmyta nieostrość pojęcia.
+
+\q{Algorytmy genetyczne}{AD 5}{A -- 3 pytania}
+\defi Algorytm genetyczny jest stochastyczną metaheurystyką optymalizacji inspirowaną ewolucją. Kandydat to chromosom (ciąg binarny, liczby rzeczywiste, permutacja), populacja zawiera wiele kandydatów. Funkcja przystosowania mierzy jakość. Kroki: inicjalizacja populacji, ewaluacja, selekcja (np. turniejowa), krzyżowanie, mutacja, tworzenie nowej populacji (opcjonalnie elityzm), powtarzanie do limitu iteracji lub stagnacji. Krzyżowanie łączy cechy rodziców, mutacja pozwala eksplorować nowe obszary. Parametry obejmują liczebność populacji, prawdopodobieństwa mutacji i krzyżowania, sposób selekcji i warunek stopu.
+\ex Maksymalizujemy $f(x)=x^2$ dla $x\in\{0,\ldots,15\}$. Czterobitowe chromosomy 1010 i 0111 oznaczają 10 i 7. Krzyżowanie po dwóch bitach daje 1011 oraz 0110 (11 i 6); mutacja może zmienić pojedynczy bit. Najlepszy możliwy chromosom to 1111.
+\oral Algorytmy genetyczne stosuje się m.in. dla optymalizacji kombinatorycznej, doboru cech i hiperparametrów, gdy funkcja celu jest złożona lub bez pochodnych. Nie gwarantują globalnego optimum w skończonym czasie.
+\ask Jak uniknąć przedwczesnej zbieżności? Zachowywać różnorodność, odpowiednio dobrać mutację, selekcję i rozmiar populacji.
+
+\q{Sieci neuronowe i propagacja wsteczna}{AD 6}{A -- 6 pytań}
+\defi Neuron oblicza $z=w^Tx+b$, $a=\sigma(z)$. Warstwy sieci: wejściowa, ukryte i wyjściowa; $z^{(l)}=W^{(l)}a^{(l-1)}+b^{(l)}$, $a^{(l)}=\sigma_l(z^{(l)})$. Aktywacje np. ReLU $\max(0,z)$, sigmoid $1/(1+e^{-z})$, softmax dla klasyfikacji wieloklasowej. Funkcja straty np. MSE dla regresji lub entropia krzyżowa dla klasyfikacji. Propagacja wsteczna to reguła łańcuchowa zastosowana do gradientu:
+\[
+\delta^{(l)}=((W^{(l+1)})^T\delta^{(l+1)})\odot\sigma_l'(z^{(l)}),
+\quad \nabla_{W^{(l)}}L=\delta^{(l)}(a^{(l-1)})^T.
+\]
+Gradient dla biasu to $\delta^{(l)}$; na wyjściu dla sigmoid i binarnej entropii krzyżowej $\delta^{(L)}=\hat y-y$. Aktualizacja gradientowa $\theta\leftarrow\theta-\eta\nabla_\theta L$. Parametry uczone: wagi i biasy. Hiperparametry: liczba warstw, neuronów, learning rate, batch size, epoki.
+\ex Jeden neuron sigmoid: $w=0,b=0,x=2,y=1$. $\hat y=0.5$, gradient wagi to $(0.5-1)2=-1$. Przy $\eta=0.1$ nowa waga wynosi 0.1, bias 0.05; przewidywanie wzrośnie.
+\oral Forward pass daje prognozę i stratę, backward pass oblicza gradienty, optymalizator zmienia parametry. Nieliniowe aktywacje pozwalają modelować złożone zależności; bez nich złożenie warstw liniowych pozostaje afiniczne.
+\ask Co to zanikający gradient? W głębokiej sieci iloczyny małych pochodnych mogą dawać znikome gradienty wcześniejszych warstw. Pomagają m.in. ReLU, odpowiednia inicjalizacja i połączenia rezydualne.
+
+\q{Algorytmy sortowania i złożoność}{AD 7}{A -- 4 pytania}
+\defi Sortowanie to uporządkowanie elementów według klucza. Sortowanie stabilne zachowuje kolejność elementów o równych kluczach. Quicksort dzieli dane względem pivota, rekurencyjnie sortuje części. Średnio i w oczekiwaniu przy losowym pivocie $O(n\log n)$, w najgorszym wypadku $O(n^2)$ przy silnie niezrównoważonych podziałach; standardowe in-place wersje nie są stabilne, stos rekurencji typowo $O(\log n)$, najgorzej $O(n)$. Mergesort dzieli tablicę na połowy, rekurencyjnie sortuje, scala uporządkowane ciągi w $O(n)$. Złożoność $O(n\log n)$ typowo także najgorzej, dodatkowa pamięć tablicowa $O(n)$; stabilny przy właściwym scalaniu.
+\ex Dane $[4,1,3,2]$: mergesort dzieli na $[4,1],[3,2]$, sortuje na $[1,4],[2,3]$, scala $[1,2,3,4]$. Quicksort z pivotem 3 rozdziela $[1,2]$, $[3]$, $[4]$, następnie sortuje lewą część.
+\oral Mergesort jest przewidywalny i stabilny, quicksort często praktycznie szybki dzięki dobrej lokalności pamięci. Algorytmy porównaniowe mają dolne ograniczenie $\Omega(n\log n)$ w najgorszym przypadku (drzewo decyzyjne z co najmniej $n!$ liśćmi).
+\ask Czy można sortować szybciej niż $n\log n$? Tak przy dodatkowych założeniach bez samych porównań, np. counting sort dla całkowitych kluczy w małym zakresie.
+
+\q{Interpolacja funkcjami sklejanymi -- splajny}{AD 8}{A -- wspólne zagadnienie}
+\defi Splajn to funkcja określona odcinkami wielomianowo, z warunkami gładkości w węzłach. Interpolacyjny splajn kubiczny ma na przedziale $[x_i,x_{i+1}]$ wielomian
+\[
+S_i(x)=a_i+b_i(x-x_i)+c_i(x-x_i)^2+d_i(x-x_i)^3.
+\]
+Wymagamy $S_i(x_i)=y_i$, $S_i(x_{i+1})=y_{i+1}$, zgodności $S'$ i $S''$ na wewnętrznych węzłach. Dodatkowe dwa warunki brzegowe domykają układ, np. naturalny splajn $S''(x_0)=S''(x_n)=0$, lub zadane pochodne na końcach (clamped). Współczynniki można znaleźć przez rozwiązanie układu liniowego; dla splajnu naturalnego układ na drugie pochodne jest trójdiagonalny. Splajny ograniczają globalne oscylacje wielomianów wysokiego stopnia.
+\ex Dla punktów $(0,0),(1,1),(2,0)$ splajn naturalny to $S_0(x)=1.5x-0.5x^3$ oraz $S_1(x)=1-1.5(x-1)^2+0.5(x-1)^3$. Oba mają wartość 1, pochodną 0 i drugą pochodną $-3$ w $x=1$.
+\oral Splajn interpoluje dane za pomocą lokalnych wielomianów niskiego stopnia. Należy odróżnić interpolację od splajnu wygładzającego, który dopuszcza błędy w węzłach w zamian za gładkość.
+\ask Czy splajn kubiczny jest zawsze wielomianem stopnia 3 na całym przedziale? Nie, jest sklejony z odcinków wielomianów stopnia co najwyżej 3.
+
+\q{Metody regresji: liniowa, nieliniowa i logistyczna}{AD 9}{A -- 5 pytań}
+\defi Regresja opisuje zależność zmiennej objaśnianej $Y$ od predyktorów $X$. Liniowa: $E[Y|X]=\beta_0+\sum\beta_jx_j$, estymacja MNK. Nieliniowa w parametrach: np. $E[Y|x]=ae^{-bx}$; estymacja przez nieliniową optymalizację sumy kwadratów. Wielomianowa może nadal być liniowa w parametrach. Logistyczna dla binarnego $Y$:
+\[
+p(x)=P(Y=1|x)=\frac{1}{1+e^{-(\beta_0+\beta^Tx)}},\quad
+\log\frac{p}{1-p}=\beta_0+\beta^Tx.
+\]
+Estymacja MLE przez minimalizację binarnej entropii krzyżowej. $e^{\beta_j}$ to mnożnik ilorazu szans przy wzroście $x_j$ o 1, ceteris paribus. Założenia: poprawna postać modelu, brak doskonałej współliniowości, odpowiedni projekt próby; dla klasycznej regresji liniowej homoskedastyczność i niezależność dla standardowych błędów; dla logistycznej liniowość logitu i brak pełnej separacji dla skończonego MLE.
+\ex Prognoza kierunku NASDAQ-100: $Y=1$ dla dodatniej dziennej stopy zwrotu, $X$ to historyczne cechy. Model logistyczny daje prawdopodobieństwo wzrostu. Próg 0.5 to możliwa reguła klasyfikacji, ale nie musi być optymalny.
+\oral Regresję ciągłą oceniam przez MAE, RMSE, $R^2$; logistyczną przez log-loss, AUC, precision, recall, F1 i kalibrację. Walidacja musi odzwierciedlać przyszłe zastosowanie.
+\ask Czym różni się regresja logistyczna od liniowej? Modeluje prawdopodobieństwo Bernoulliego poprzez logit, a nie nieograniczoną średnią liniową.
+
+\q{Przedziały ufności}{AD 10}{A -- 3 pytania}
+\defi Przedział ufności poziomu $1-\alpha$ to losowy przedział $[L(X),U(X)]$, którego procedura pokrywa stały nieznany parametr z co najmniej deklarowanym prawdopodobieństwem (dokładnie lub w przybliżeniu zależnie od metody). Dla średniej z i.i.d. normalnych danych i znanego $\sigma$:
+\[
+\bar x\pm z_{1-\alpha/2}\sigma/\sqrt n.
+\]
+Dla nieznanego $\sigma$ zastępujemy przez $s$ i kwantyl $t_{n-1,1-\alpha/2}$. Dla proporcji przy dużej próbie stosuje się np. przedział Wilsona (prosty Wald bywa zawodny przy małych liczebnościach lub proporcjach bliskich 0/1). W praktyce stosuje się także bootstrap i przedziały dla efektów regresji. Przy wielokrotnych analizach pośrednich w badaniach klinicznych metoda O'Briena-Fleminga stosuje bardzo rygorystyczne granice na wczesnych etapach i łagodniejsze pod koniec, kontrolując łączny błąd I rodzaju; odpowiadające skorygowane przedziały należy wyznaczać zgodnie z planem sekwencyjnym. W klasycznym ujęciu granica testu na standaryzowanej skali jest proporcjonalna do odwrotności pierwiastka z frakcji informacji; stałą dobiera się do łącznego poziomu istotności.
+\ex $n=25,\bar x=10,s=2$, przy normalności 95\% przedział: $10\pm2.064\cdot 2/5$, czyli około $[9.17,10.83]$.
+\oral Po otrzymaniu konkretnego przedziału w ujęciu częstościowym nie przypisuję parametrowi 95\% prawdopodobieństwa. W powtarzanych próbach około 95\% tak konstruowanych przedziałów zawierałoby prawdziwy parametr.
+\ask Co zawęża przedział? Większa próba, mniejsza zmienność lub niższy poziom ufności.
+
+\q{Metody wizualizacji danych}{AD 11}{A -- 4 pytania}
+\defi Histogram dzieli zakres zmiennej liczbowej na koszyki; pokazuje kształt rozkładu, a przy nierównych szerokościach pole słupka powinno odpowiadać częstości (gęstość). Wykres słupkowy porównuje kategorie i zwykle ma rozdzielone słupki. Boxplot przedstawia medianę, kwartyle, IQR i wąsy (typowo do ostatniej obserwacji w granicy $1.5IQR$); obserwacje poza nimi mogą być odstające. Wykres rozproszenia pokazuje zależność dwóch zmiennych liczbowych i pozwala dostrzec nieliniowość i klastry. Mapa cieplna koduje wartości kolorem w macierzy (np. korelacji). Mapa elementów w R może oznaczać wizualizację przestrzenną lub macierzową; dobór zależy od danych. W R np. ggplot2: \texttt{geom\_histogram}, \texttt{geom\_col}, \texttt{geom\_boxplot}, \texttt{geom\_point}, \texttt{geom\_tile}.
+\ex Dla stóp zwrotu NASDAQ-100 użyłbym histogramu do rozkładu i ogonów, boxplotu do nietypowych sesji, wykresu rozproszenia do relacji cechy z przyszłą stopą i mapy korelacji do współliniowości.
+\oral Dobieram wykres do rodzaju danych i pytania badawczego. Osie i jednostki muszą być jasne; nie obcinam osi słupków, gdy zniekształca to porównanie.
+\ask Histogram a wykres słupkowy? Histogram przedstawia przedziały zmiennej liczbowej; słupkowy kategorie.
+
+\q{Testy statystyczne w analizie danych}{AD 12}{B}
+\defi Test t porównuje średnią z wartością referencyjną lub średnie dwóch grup. W wersji Welcha dla niezależnych grup:
+\[
+t=\frac{\bar x_1-\bar x_2}{\sqrt{s_1^2/n_1+s_2^2/n_2}}
+\]
+z przybliżonymi stopniami swobody. Test parowany dotyczy różnic wewnątrz par. ANOVA bada równość średnich wielu grup: $F=MS_{\rm między}/MS_{\rm wewnątrz}$, przy niezależności, normalności reszt i homoskedastyczności w klasycznej wersji; istotny wynik nie wskazuje sam pary różniących się grup. Chi-kwadrat niezależności: $\chi^2=\sum(O_{ij}-E_{ij})^2/E_{ij}$, $E_{ij}=n_{i\cdot}n_{\cdot j}/n$, df=$(r-1)(c-1)$. Przy małych oczekiwanych liczebnościach rozważ test dokładny Fishera. Alternatywy zależnie od założeń: Mann-Whitney, Wilcoxon, Kruskal-Wallis, testy permutacyjne; nie zawsze testują dokładnie tę samą hipotezę o średnich.
+\ex Porównanie 3 modeli na niezależnych próbach: ANOVA, a po istotnym wyniku porównania post-hoc z korektą. Dla wielokrotnych testów Bonferroni stosuje poziom $\alpha/m$ na test, Holm jest kroczącą kontrolą FWER; Benjamini-Hochberg kontroluje FDR przy odpowiednich założeniach.
+\oral Najpierw określam hipotezę, projekt i założenia; potem test i wielkość efektu. Nie wybieram testu po obejrzeniu wyników tak, by uzyskać istotność.
+\ask FWER a FDR? FWER to prawdopodobieństwo co najmniej jednego fałszywego odrzucenia; FDR to oczekiwany udział fałszywych odkryć wśród odrzuceń.
+
+\q{Analiza danych -- teoria a praktyka}{AD 13}{C}
+\defi W rzeczywistych badaniach dane są niepełne, zaszumione, zależne, heterogeniczne i mogą zawierać obserwacje odstające. Zasady dobrej praktyki statystycznej w kontekście EMA/FDA i porozumień ekspertów: przed analizą określić cel badania, estymandę, populację, główne zmienne, hipotezy, metodę i obsługę braków; udokumentować odstępstwa, nie wybierać wyniku po fakcie, oceniać niepewność i powtarzalność. Wymogi szczegółowe zależą od typu badania i dokumentu. Relaksacja założeń powinna być uzasadniona: dla dużych prób możliwe przybliżenia asymptotyczne, przy nierównych wariancjach test Welcha lub odporne błędy standardowe, przy ciężkich ogonach metody odporne, przy zależności modelowanie struktury lub właściwy bootstrap blokowy. Nie ignorujemy automatycznie zależności.
+\ex Porównując skuteczność dwóch modeli na wielu oknach czasowych, traktowanie wszystkich okien jako niezależnych może zaniżyć błędy standardowe. Użyłbym walidacji czasowej i metody uwzględniającej zależność.
+\oral Moc testu to $P(\text{odrzucenie }H_0|$ konkretna alternatywa$)$; rośnie zwykle z liczebnością i wielkością efektu. Wielokrotne testowanie wymaga planu, korekt lub jawnego oznaczenia eksploracji. Automatyzacja powinna zapewniać walidację danych, wersjonowanie kodu, rejestrowanie parametrów i odtwarzalne raporty.
+\ask Dlaczego nie wystarczy test normalności? Przy małej próbie może nie wykryć ważnych odstępstw, przy dużej wykryć nieistotne praktycznie. Potrzeba diagnostyki i wiedzy o danych. Szczegółowe wytyczne komitetu paryskiego warto uzupełnić materiałem z wykładu.
+
+\q{Regresja i ANOVA -- teoria a praktyka}{AD 14}{C}
+\defi Regresja i ANOVA są szczególnymi przypadkami ogólnego modelu liniowego $Y=X\beta+\varepsilon$. ANOVA koduje grupy predyktorami wskaźnikowymi. W praktyce sprawdzamy postać średniej, wzorce reszt, obserwacje wpływowe, współliniowość, niezależność i wariancję błędów. Wykres reszt względem wartości dopasowanych wykrywa nieliniowość i heteroskedastyczność. Wykres Q-Q pomaga ocenić normalność reszt. Gdy wariancja nie jest stała, można zastosować odporne błędy standardowe albo uzasadnione ważenie; zależność czasowa wymaga właściwego modelowania lub korekt (np. HAC). Nieliniowość można modelować transformacją, interakcją lub splajnem. Pozorna regresja: dwa niestacjonarne szeregi mogą dać wysokie $R^2$ i pozornie istotne współczynniki mimo braku rzeczywistego związku. Rozważamy różnicowanie, stopy zwrotu, testy stacjonarności lub kointegrację zależnie od celu.
+\ex Regresja poziomu indeksu A na poziom niezależnego indeksu B może być pozornie bardzo dobra, jeśli oba mają trendy. Regresja stóp zwrotu lub odpowiedni model kointegracji to różne sposoby oceny rzeczywistej relacji.
+\oral W praktyce analizuję efekt i niepewność, ustalam model i testy przed analizą, kontroluję wielokrotność i sprawdzam wyniki poza próbą. Wytyczne EMA/FDA i zalecenia ekspertów kładą nacisk na wiarygodność procedury, a nie jedynie istotne $p$.
+\ask Czy heteroskedastyczność zawsze obciąża MNK? Nie przy egzogeniczności; utrudnia natomiast klasyczne wnioskowanie i może obniżać efektywność.
+
+\q{Przeuczenie (overfitting)}{AD 15}{B}
+\defi Overfitting zachodzi, gdy model dopasowuje nie tylko sygnał, ale też szum lub przypadkowe właściwości treningu. Błąd treningowy jest zwykle mały, a błąd na nowych danych wyraźnie większy. Underfitting to model zbyt prosty do uchwycenia sygnału. Przy stracie kwadratowej klasyczna dekompozycja oczekiwanego błędu predykcji to kwadrat obciążenia plus wariancja estymatora plus nieusuwalny szum. Regularizacja:
+\[
+L_{\mathrm{reg}}(\theta)=L(\theta)+\lambda\|\theta\|_2^2
+\]
+(Ridge) lub $\lambda\|\theta\|_1$ (Lasso). Inne techniki: ograniczanie głębokości drzew, early stopping, dropout w sieciach neuronowych, większa ilość danych, walidacja, selekcja cech wewnątrz walidacji. Testu końcowego nie używamy do strojenia.
+\ex Głębokie drzewo osiąga 100\% trafności na treningu i 51\% na teście; płytsze osiąga 75\% i 57\%. Drugi model generalizuje lepiej na tej próbie testowej.
+\oral W moim eksperymencie problemem może być dopasowanie modelu do pojedynczego okresu giełdowego. Stosuję chronologiczną walidację i strojenie wyłącznie na danych dostępnych wcześniej.
+\ask Czym overfitting różni się od leakage? Leakage to nieuprawnione wykorzystanie informacji niedostępnej podczas predykcji; może sztucznie poprawiać nawet walidację.
+
+\q{Parametry a hiperparametry}{AD 16}{B -- 2 pytania}
+\defi Parametry modelu są estymowane lub uczone na danych w procesie treningu, np. współczynniki $\beta$ regresji, macierze wag i biasy sieci neuronowej. Hiperparametry określają architekturę lub proces uczenia i zwykle wybiera się je przed danym treningiem: liczba warstw, szerokość, learning rate $\eta$, batch size, współczynnik regularyzacji $\lambda$, liczba epok. W drzewach: parametry to wybrane podziały i wartości liści; hiperparametry to maksymalna głębokość, minimalna liczba próbek w liściu. W Random Forest liczba drzew i liczba cech rozważanych w węźle; w XGBoost learning rate, max depth, regularyzacja i liczba boosting rounds.
+\ex Sieć z 4 wejściami i 3 neuronami ukrytymi ma w pierwszej warstwie $3\cdot4=12$ wag i 3 biasy, czyli 15 parametrów. Liczba neuronów 3 jest hiperparametrem. Po zmianie szerokości trzeba na nowo wyuczyć parametry.
+\oral Formalnie można zapisać $\hat\theta(h)=\arg\min_\theta L_{\rm train}(\theta;h)$, gdzie $h$ to hiperparametry. Następnie wybieramy $h$ na podstawie walidacji. To dwa różne poziomy optymalizacji.
+\ask Czy hiperparametr można dobrać automatycznie? Tak, np. grid search, random search, optymalizacja bayesowska, ale nie jest to zwykłe uczenie wag na tej samej funkcji treningowej.
+
+\q{Uczenie nadzorowane a nienadzorowane}{AD 17}{B -- 2 pytania}
+\defi Uczenie nadzorowane ma pary $(x_i,y_i)$ i uczy odwzorowania $f:x\mapsto y$ minimalizując stratę predykcji. Klasyfikacja przewiduje klasy (np. wzrost/spadek), regresja wielkość ciągłą. Algorytmy: regresja logistyczna, Random Forest, SVM, XGBoost. Uczenie nienadzorowane analizuje same $x_i$, poszukując struktury: klastrów (k-means, DBSCAN), redukcji wymiaru (PCA), anomalii. K-means minimalizuje $\sum_i\|x_i-\mu_{c_i}\|^2$ względem przypisań i centroidów. PCA wyznacza kierunki maksymalnej wariancji ortogonalne względem siebie. Nie wymaga etykiet, choć może wykorzystywać je później do oceny.
+\ex Model nadzorowany uczy się przewidywać dodatnią stopę zwrotu następnej sesji z historycznych cech. Nienadzorowany k-means grupuje sesje według zmienności i wolumenu bez informacji o przyszłym kierunku.
+\oral Kluczowa jest dostępność etykiety, cel oraz sposób oceny. Nadzorowany model oceniamy na nowych etykietowanych przykładach; grupowanie można oceniać np. silhouette i przydatnością interpretacyjną.
+\ask Czy uczenie nienadzorowane jest bez funkcji celu? Nie, np. PCA i k-means mają formalnie zdefiniowane cele.
+
+\q{Tuning i walidacja krzyżowa}{AD 18}{B}
+\defi Tuning wybiera hiperparametry modelu tak, aby poprawić jego generalizację. Grid search sprawdza siatkę, random search losuje konfiguracje, optymalizacja bayesowska wykorzystuje wcześniejsze wyniki do wyboru kolejnych prób. W $k$-fold CV dzielimy dane na $k$ części, trenujemy na $k-1$, walidujemy na pozostałej i powtarzamy. Średnia metryka $\bar m=k^{-1}\sum m_i$ ocenia konfigurację. Stratified CV zachowuje w przybliżeniu proporcje klas. Wszystkie kroki zależne od danych (skalowanie, imputacja, selekcja cech) dopasowujemy wewnątrz każdego folda. Nested CV oddziela wewnętrzny tuning od zewnętrznej oceny. Osobny test końcowy nie uczestniczy w doborze.
+\ex Dla danych czasowych nie mieszam sesji losowo. Okno rozszerzające: trening dni 1--100, walidacja 101--120; następnie trening 1--120, walidacja 121--140. Dla prognoz wielokrokowych uwzględniam horyzont i ewentualny odstęp, aby uniknąć nakładania się etykiet. To walk-forward validation.
+\oral Walidacja krzyżowa zmniejsza zależność oceny od jednego przypadkowego podziału, tuning poprawia wybór konfiguracji. Nie można jednak uznać metryki wykorzystanej do strojenia za niezależną ocenę końcową.
+\ask Dlaczego k-fold nie zawsze jest poprawna dla szeregów czasowych? Może trenować na przyszłości i oceniać przeszłość, naruszając rzeczywisty dostęp do informacji.
+
+\q{Wersjonowanie tabel}{AD 19}{C}
+\defi Wersjonowanie zachowuje historię zmian danych, umożliwiając odtworzenie stanu tabeli w określonym czasie lub wersji. Podejścia: pełne snapshoty, dziennik zmian (change data capture), tabele temporalne z okresem ważności, Slowly Changing Dimension typu 2 (nowy rekord dla każdej zmiany, identyfikator biznesowy i klucz techniczny). System versioning śledzi czas zapisu w bazie; valid time okres, którego fakt dotyczy w świecie biznesowym; mogą się różnić. W lakehouse niektóre formaty tabel przechowują metadane transakcji i umożliwiają time travel, o ile historia i pliki zostały zachowane. Historia pomaga w audycie, odtwarzalności i analizach point-in-time, ale wymaga retencji i kosztuje miejsce.
+\ex Klient w tabeli zmienia miasto z Krakowa na Warszawę. SCD2 zamyka ważność starego rekordu na dzień zmiany i dodaje nowy od tej daty. Zapytanie ,,jakie miasto klient miał 1 stycznia?'' zwraca wersję ważną wtedy, a nie aktualną.
+\oral W mojej pracy wersjonowanie mogłoby pozwolić odtworzyć dokładnie dane dostępne w chwili prognozy i uniknąć wykorzystywania późniejszych korekt.
+\ask Czy backup i wersjonowanie to to samo? Nie: backup służy głównie odzyskiwaniu, wersjonowanie umożliwia zarządzanie i odczyt historii na poziomie danych.
+
+\q{Partycjonowanie tabel}{AD 20}{C}
+\defi Partycjonowanie dzieli logicznie jedną tabelę na mniejsze części (partycje), zwykle zarządzane przez silnik jako jedna tabela. Range: przedziały dat lub wartości; list: konkretne kategorie; hash: funkcja skrótu klucza dla równomierniejszego rozłożenia. Partycjonowanie poziome dzieli wiersze, pionowe kolumny (to drugie często realizuje się jako osobne tabele). Partition pruning umożliwia pominięcie niepotrzebnych partycji przy filtrze zgodnym z kluczem. Korzyści: mniej odczytu, łatwiejsza archiwizacja, niekiedy równoległość. Wady: zbyt wiele partycji, nierównomierny rozkład, zapytania bez właściwego filtra, złożoność kluczy i ograniczeń.
+\ex Tabela notowań dziennych z wielu lat partycjonowana według miesiąca lub roku. Zapytanie z filtrem na styczeń 2027 może odczytać jedną partycję, zamiast skanować wszystkie dane (jeżeli silnik wykonuje pruning).
+\oral Dobieram klucz według najczęstszych zapytań i cyklu życia danych, a nie tylko liczby rekordów. Indeks jest strukturą wyszukiwania wewnątrz tabeli lub partycji, nie tym samym co podział tabeli.
+\ask Partycjonowanie a sharding? Sharding rozdziela dane między niezależne serwery lub węzły; partycjonowanie jest szerszym pojęciem i może odbywać się na jednym serwerze.
+
+\q{Transakcja bazodanowa}{AD 21}{B -- 2 pytania}
+\defi Transakcja to jednostka pracy obejmująca jedną lub więcej operacji. ACID: Atomicity (wszystko albo nic), Consistency (zachowanie zdefiniowanych ograniczeń integralności), Isolation (kontrolowana współbieżność), Durability (zatwierdzone zmiany trwają mimo typowych awarii zgodnie z gwarancjami silnika). BEGIN rozpoczyna, COMMIT zatwierdza, ROLLBACK cofa. Izolacja przeciwdziała anomaliom: dirty read (odczyt niezatwierdzonego zapisu), nonrepeatable read (zmieniony odczyt wiersza), phantom read (zmiana zbioru pasujących wierszy), utracone aktualizacje. Standardowe poziomy: Read Uncommitted, Read Committed, Repeatable Read, Serializable; dokładne gwarancje zależą od bazy. MVCC stosuje wersje danych, blokady synchronizują dostęp. Serializowalność odpowiada pewnej kolejności szeregowej transakcji.
+\ex Przelew 100 zł: zmniejsz saldo A i zwiększ saldo B w jednej transakcji. Jeśli druga operacja się nie powiedzie, ROLLBACK zapobiega usunięciu środków bez uznania odbiorcy. Należy również zabezpieczyć warunek dostępnego salda przed wyścigiem transakcji.
+\oral Transakcja gwarantuje spójne wykonanie logicznej operacji mimo błędów lub równoczesnej pracy. Nie każda sekwencja SQL bez jawnej transakcji ma takie własności; zależy to m.in. od autocommit.
+\ask Co to deadlock? Dwie transakcje wzajemnie czekają na zasoby; silnik zwykle przerywa jedną, którą aplikacja może bezpiecznie ponowić.
+
+
+
+\clearpage
+\part{Wybrane przedmioty obieralne}
+\q{Teoria optymalizacji -- metody programowania matematycznego}{Obieralny 1}{B}
+\defi Zadanie optymalizacji polega na minimalizacji (lub maksymalizacji) $f(x)$ dla $x$ należących do zbioru dopuszczalnego $D$:
+\[
+\min f(x),\qquad g_i(x)\le0,\quad h_j(x)=0.
+\]
+Punkt $x^*$ jest minimum lokalnym, jeśli w pewnym otoczeniu żaden dopuszczalny punkt nie ma mniejszej wartości, globalnym jeśli dotyczy całego $D$. Program liniowy: $\max c^Tx$ przy $Ax\le b,x\ge0$. Funkcja i ograniczenia są liniowe, zbiór dopuszczalny jest wielościanem wypukłym. Przy istnieniu optymalnego wierzchołka metoda simpleks przechodzi między bazowymi rozwiązaniami dopuszczalnymi; metody punktu wewnętrznego rozwiązują LP inną drogą. Dualność dla tej postaci: $\min b^Ty$ przy $A^Ty\ge c,y\ge0$; dualność słaba $c^Tx\le b^Ty$, silna przy istnieniu skończonego optimum.
+
+Dla gładkiej optymalizacji bez ograniczeń warunek konieczny $\nabla f(x^*)=0$. Gradient descent: $x_{k+1}=x_k-\eta_k\nabla f(x_k)$, Newton: $x_{k+1}=x_k-H^{-1}(x_k)\nabla f(x_k)$, jeśli hesjan odwracalny; dobór kroku może wymagać line search. Dla ograniczeń równościowych korzystamy z Lagrangianu $\mathcal L=f+\sum_j\nu_jh_j$. Dla nierówności warunki KKT (przy kwalifikacji ograniczeń):
+\[
+\nabla f+\sum_i\lambda_i\nabla g_i+\sum_j\nu_j\nabla h_j=0,\quad
+g_i\le0,\ h_j=0,\ \lambda_i\ge0,\ \lambda_i g_i=0.
+\]
+W problemie wypukłym (wypukłe $f,g_i$, afiniczne $h_j$) punkt spełniający KKT jest globalnie optymalny. Przy zmiennych całkowitoliczbowych stosuje się np. branch-and-bound: relaksacja, ograniczenia optimum, rozgałęzianie i odcinanie.
+\ex Maksymalizuj $3x+2y$ przy $x+y\le4,x\le2,x,y\ge0$. Wierzchołki $(0,0),(2,0),(2,2),(0,4)$ dają 0, 6, 10, 8. Optimum $(2,2)$ o wartości 10. Dla problemu bez ograniczeń $f(x)=x^2-6x+10$, $f'=2x-6=0$ daje minimum w 3 ($f''=2$).
+\oral Dobieram metodę do struktury: simpleks dla LP, gradientowe dla gładkich problemów dużej skali, KKT/Lagrange dla ograniczeń, programowanie całkowitoliczbowe dla decyzji dyskretnych. Wypukłość pozwala odróżnić gwarancje globalne od lokalnych.
+\ask Co oznacza komplementarność? $\lambda_i g_i=0$: nieaktywne ograniczenie ma zerowy mnożnik; aktywne może mieć dodatni lub zerowy. Co jest dualnością? Problem dualny daje granicę wartości optymalnej i przy odpowiednich warunkach tę samą wartość.
+
+\q{Kodowanie algebraiczne -- kody, entropia, kody liniowe i cykliczne}{Obieralny 2}{B}
+\defi Alfabet $\mathcal A$ to skończony zbiór symboli, słowo to skończony ciąg symboli, kod blokowy $C\subseteq\mathcal A^n$. Kod binarny przypisuje komunikatom słowa bitów; kod prefiksowy nie zawiera słowa będącego początkiem innego, zapewnia natychmiastowe dekodowanie. Entropia dyskretnego źródła $H(X)=-\sum p_i\log_2p_i$ mierzy średnią informację w bitach. Dla długości $\ell_i$ kodu $D$-arnego nierówność Krafta-McMillana $\sum_i D^{-\ell_i}\le1$ jest konieczna dla jednoznacznie dekodowalnego kodu; jeśli zachodzi, istnieje kod prefiksowy o tych długościach. Twierdzenie Shannona o bezszumowym kodowaniu: średnia długość binarna kodu jednoznacznie dekodowalnego $\bar L\ge H(X)$, istnieje kod prefiksowy z $H(X)\le\bar L<H(X)+1$; kodowanie długich bloków pozwala asymptotycznie zbliżyć długość na symbol do entropii.
+
+Kod liniowy $[n,k,d]$ nad ciałem $\mathbb F_q$ to $k$-wymiarowa podprzestrzeń $\mathbb F_q^n$, $q^k$ słów. Odległość Hamminga to liczba różniących się pozycji:
+\[
+d_H(x,y)=|\{i:x_i\ne y_i\}|,\quad d=\min_{c\ne c'}d_H(c,c').
+\]
+Dla kodu liniowego $d$ równa się minimalnej wadze niezerowego słowa. Kod wykrywa do $d-1$ błędów i jednoznacznie koryguje do $\lfloor(d-1)/2\rfloor$. Macierz generująca $G$ rzędu $k$ koduje $c=uG$. Macierz kontroli $H$ rzędu $n-k$ spełnia $GH^T=0$, a $c\in C\iff Hc^T=0$. Kod dualny $C^\perp$ to wektory ortogonalne do $C$; wiersze $H$ tworzą jego bazę. Dekodowanie syndromowe: dla odebranego $r=c+e$ obliczamy $s=Hr^T=He^T$; wybieramy zgodny błąd o małej wadze.
+
+Kod cykliczny jest liniowy i domknięty na cykliczne przesunięcia. Identyfikujemy słowa z wielomianami modulo $x^n-1$. Kod generuje moniczny dzielnik $g(x)\mid(x^n-1)$; $\deg g=n-k$. Kodowanie: $c(x)=m(x)g(x)$, gdzie $\deg m<k$, albo wersja systematyczna przez resztę z dzielenia $x^{n-k}m(x)$ przez $g(x)$. Macierz $G$ tworzą współczynniki $g,xg,\ldots,x^{k-1}g$. Dekodowanie wykorzystuje resztę $r(x)\bmod g(x)$ jako syndrom, następnie tablicę wzorców błędów lub odpowiedni algorytm danego kodu.
+\ex Kod powtórzeniowy $C=\{000,111\}$, $G=(1\ 1\ 1)$, $H=\begin{pmatrix}1&1&0\\0&1&1\end{pmatrix}$. $d=3$, wykrywa dwa błędy i koryguje jeden. Odebrane 101 jest najbliższe 111. To kod cykliczny generowany przez $g(x)=1+x+x^2$ nad $\mathbb F_2$.
+\oral Kompresja bezstratna usuwa nadmiarowość źródła, kodowanie korekcyjne celowo ją dodaje, by chronić transmisję. Kody liniowe umożliwiają wygodny opis macierzowy, cykliczne dodatkowo rachunek wielomianowy.
+\ask Czy kod o minimalnej odległości 4 skoryguje dwa błędy? Nie gwarantuje: $\lfloor3/2\rfloor=1$. Czy kodowanie jest szyfrowaniem? Nie, kod nie musi chronić tajności.
+
+\q{Podstawy kryptografii i kryptologii -- kryptosystemy}{Obieralny 3}{B}
+\defi Kryptosystem obejmuje przestrzeń tekstów jawnych $M$, szyfrogramów $C$, kluczy $K$ i algorytmy $E,D$ spełniające poprawność $D_k(E_k(m))=m$ w odpowiednim modelu. Kryptografia projektuje ochronę informacji, kryptoanaliza bada jej odporność, kryptologia obejmuje obie. Cele to poufność, integralność, uwierzytelnienie i w niektórych zastosowaniach niezaprzeczalność. Szyfrowanie symetryczne używa wspólnego sekretu (np. AES); asymetryczne pary klucz publiczny/prywatny, np. RSA i systemy na krzywych eliptycznych. Podpis cyfrowy służy uwierzytelnieniu i integralności, nie poufności.
+
+Przykłady klasyczne: szyfr przestawieniowy zmienia kolejność symboli, nie ich wartości; permutacyjny stosuje ustaloną permutację pozycji; szyfr afiniczny modulo $m$: $E(x)=ax+b\pmod m$ z $\gcd(a,m)=1$, $D(y)=a^{-1}(y-b)\pmod m$. Hill szyfruje bloki wektorów $y=Ax\pmod m$ przy $\gcd(\det A,m)=1$. Strumieniowy łączy tekst z pseudolosowym strumieniem klucza (np. XOR); nie wolno powtórnie używać tego samego strumienia dla dwóch wiadomości. W praktyce stosuje się uwierzytelnione szyfrowanie, uwzględniając nonce i zarządzanie kluczami.
+
+Funkcja skrótu $H$ daje skrót stałej długości; własności kryptograficzne to odporność na preimage, second preimage i kolizje. Skrót nie jest odwracalnym szyfrowaniem. Poziom bezpieczeństwa mierzy oczekiwany nakład obliczeń najlepszych znanych metod dla określonego modelu. Modele kryptoanalizy: ciphertext-only, known-plaintext, chosen-plaintext, chosen-ciphertext; opisują wiedzę i możliwości przeciwnika, nie gwarantują bezpieczeństwa samym istnieniem klucza.
+
+Tajność doskonała Shannona: dla każdego możliwego komunikatu i szyfrogramu $P(M=m|C=c)=P(M=m)$, czyli $I(M;C)=0$. One-time pad przy losowym, tajnym, niezależnym i jednokrotnie użytym kluczu długości wiadomości spełnia warunek. Entropia $H(X)=-\sum p_i\log_2p_i$. Entropia na symbol źródła może być opisana granicą $h=\lim H(X_1,\ldots,X_n)/n$ (gdy istnieje). Dla alfabetu o $m$ symbolach maksymalna entropia to $\log_2m$, redundancja absolutna $D=\log_2m-h$. Fałszywe (pozorne) klucze dają sensowne, lecz nieprawdziwe komunikaty. Heurystyczna długość krytyczna (unicity distance) $n_0\approx H(K)/D$ opisuje skalę, przy której oczekiwana liczba takich kluczy maleje, w idealizowanym modelu; nie jest gwarancją możliwości odszyfrowania.
+\ex Szyfr afiniczny dla alfabetu 26: $a=5,b=8$, symbol A jako 0 daje 8 (I), odwrotność 5 modulo 26 wynosi 21, więc $21(8-8)=0$. To ilustracja arytmetyki, nie współczesna ochrona danych.
+\oral Szyfrowanie symetryczne jest wydajne, asymetryczne ułatwia m.in. uwierzytelnianie i uzgadnianie sekretów. W praktyce stosuje się systemy hybrydowe i sprawdzone protokoły. Tajność informacji nie wynika wyłącznie z ukrycia algorytmu, lecz z bezpieczeństwa konstrukcji i kluczy.
+\ask Czym różni się hash od podpisu? Hash nie wykorzystuje sekretnej pary kluczy i nie potwierdza tożsamości; podpis weryfikujemy publicznym kluczem odpowiadającym prywatnemu kluczowi podpisującego. Dlaczego OTP nie jest powszechny? Trudność bezpiecznej dystrybucji i przechowywania kluczy długości komunikatów.
+
+\clearpage
+\section*{Ostatnia powtórka}
+\addcontentsline{toc}{section}{Ostatnia powtórka}
+\textbf{Plan odpowiedzi:} definicja $\to$ najważniejszy wzór wraz z założeniami $\to$ prosty przykład $\to$ zastosowanie $\to$ ograniczenie. Nie zaczynaj od długiego dowodu, chyba że komisja o niego poprosi.
+
+\textbf{Dla Twojej pracy o NASDAQ-100:} przygotuj dodatkowo dokładny opis zmiennej objaśnianej, chronologii danych i etykiet, inżynierii cech, Random Forest oraz XGBoost, procedury walk-forward, doboru hiperparametrów, uniknięcia leakage, kosztów transakcyjnych i metryk. Umiej uzasadnić różnicę między wynikami klasyfikacji a wynikiem ekonomicznym strategii.
+
+\textbf{Typowa próba ustna:} wylosuj dwie pozycje ogólne i jedną AD lub obieralną z notatek. Daj sobie minutę na zebranie myśli, potem 2--4 minuty na każdą odpowiedź. Zaznacz pytania, przy których nie potrafiłeś podać przykładu lub założeń twierdzenia.
+
+\textbf{Podstawa opracowania:} oficjalne zagadnienia do egzaminu dyplomowego Matematyka Stosowana I stopnia, rok 2026/2027; studenckie zestawienia pytań z terminów styczniowego i lutowego 2025 r. Wyjaśnienia są autorskim skryptem do nauki, nie oficjalnym kluczem odpowiedzi. Konkretne sformułowania wytycznych branżowych i niejednoznacznych terminów warto porównać z materiałami prowadzących.
+
+\textbf{Dodatkowe źródła do AD 10, 13 i 14:} ICH E9, Statistical Principles for Clinical Trials (EMA, 1998); FDA, Adaptive Designs for Clinical Trials of Drugs and Biologics (2019), rozdział III; FDA, Adaptive Designs for Medical Device Clinical Studies (2016). Oficjalne dokumenty opisują planowanie analiz, wnioskowanie i kontrolę wielokrotnego testowania. Dokładnego znaczenia terminu ,,komitet paryski'' nie udało się potwierdzić w tych źródłach.
+\end{document}
+

@@ -1,0 +1,23 @@
+{
+  "validation_start": "2018-01-01",
+  "validation_end": "2021-12-31",
+  "test_start": "2022-01-01",
+  "test_end": "2026-10-02",
+  "seed": 42,
+  "threshold": 0.5,
+  "min_train_sessions": 504,
+  "initial_capital": 10000,
+  "cost_per_side": 0.0005,
+  "cost_sensitivity": [0.0, 0.0005, 0.001],
+  "periods_per_year": 252,
+  "candidates": {
+    "random_forest": [
+      {"n_estimators": 200, "max_depth": 4, "min_samples_leaf": 20, "max_features": "sqrt"},
+      {"n_estimators": 200, "max_depth": 8, "min_samples_leaf": 40, "max_features": "sqrt"}
+    ],
+    "xgboost": [
+      {"n_estimators": 150, "max_depth": 2, "learning_rate": 0.03, "reg_lambda": 5.0, "subsample": 1.0, "colsample_bytree": 1.0},
+      {"n_estimators": 150, "max_depth": 3, "learning_rate": 0.03, "reg_lambda": 10.0, "subsample": 1.0, "colsample_bytree": 1.0}
+    ]
+  }
+}

@@ -1,0 +1,782 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Kod eksperymentu NASDAQ-100}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\lstdefinestyle{pythoncode}{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=8pt,
+  stepnumber=1,
+  breaklines=true,
+  breakatwhitespace=false,
+  showstringspaces=false,
+  keepspaces=true,
+  columns=fullflexible,
+  frame=single,
+  rulecolor=\color{gray!45},
+  backgroundcolor=\color{gray!4},
+  xleftmargin=1em,
+  framexleftmargin=0.5em,
+  tabsize=4,
+  captionpos=t,
+  literate={{ó}{{\'o}}1,
+    {ą}{{\k{a}}}1,
+    {ć}{{\'c}}1,
+    {ę}{{\k{e}}}1,
+    {ł}{{\l}}1,
+    {ń}{{\'n}}1,
+    {ś}{{\'s}}1,
+    {ź}{{\'z}}1,
+    {ż}{{\.z}}1}}
+\begin{document}
+\begin{center}
+{\Large\bfseries Kod źródłowy części eksperymentalnej pracy inżynierskiej}\\[0.5em]
+{\large Analiza efektywności algorytmów uczenia maszynowego w prognozowaniu szeregów czasowych na przykładzie strategii inwestycyjnej dla indeksu NASDAQ-100}\\[0.75em]
+Łukasz Kazała
+\end{center}
+
+\section*{Informacja o dokumencie}
+Dokument zawiera główne pliki źródłowe projektu wykorzystanego w części eksperymentalnej pracy. Kod pokazano jako czytelne listingi; nie jest wykonywany przez kompilator LaTeX. Do uruchomienia eksperymentu wymagane jest środowisko Python oraz biblioteki wymienione w pliku \texttt{requirements.txt} dołączonym do projektu. Pliki przedstawiono w kolejności: skrypt sterujący, a następnie moduły analizy, testu strategii, obsługi danych, konstrukcji cech i modeli.
+
+\subsection*{Plik: \texttt{main.py}}
+\begin{lstlisting}[style=pythoncode]
+"""Odtwarzalny eksperyment: przygotowanie danych, walidacja i końcowy test."""
+
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import importlib.metadata
+import json
+from pathlib import Path
+import time
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+from src.analysis import adf_test, calculate_acf, calculate_returns, descriptive_statistics
+from src.backtest import backtest, strategy_metrics
+from src.data import check_data, load_data, save_data
+from src.features import FEATURE_COLUMNS, build_dataset
+from src.models import choose_parameters, classification_metrics, walk_forward_predict
+
+
+ROOT = Path(__file__).resolve().parent
+
+
+def json_value(value):
+    if isinstance(value, dict):
+        return {str(k): json_value(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [json_value(v) for v in value]
+    if isinstance(value, (float, np.floating)):
+        return float(value) if np.isfinite(value) else None
+    if isinstance(value, np.integer):
+        return int(value)
+    if isinstance(value, (pd.Timestamp, datetime)):
+        return value.isoformat()
+    return value
+
+
+def write_json(path, content):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(json_value(content), ensure_ascii=False, indent=2,
+                               allow_nan=False) + "\n", encoding="utf-8")
+
+
+def read_config(path):
+    config = json.loads(path.read_text(encoding="utf-8"))
+    dates = [pd.Timestamp(config[k]) for k in ["validation_start", "validation_end",
+                                               "test_start", "test_end"]]
+    if not dates[0] <= dates[1] < dates[2] <= dates[3]:
+        raise ValueError("Walidacja musi kończyć się przed rozpoczęciem końcowego testu.")
+    if not 0 < config["threshold"] < 1:
+        raise ValueError("Próg musi należeć do przedziału (0, 1).")
+    if config["initial_capital"] <= 0 or config["min_train_sessions"] < 2:
+        raise ValueError("Nieprawidłowy kapitał albo minimalny trening.")
+    if config["periods_per_year"] <= 0:
+        raise ValueError("Liczba okresów w roku musi być dodatnia.")
+    if any(not 0 <= c < 1 for c in [config["cost_per_side"], *config["cost_sensitivity"]]):
+        raise ValueError("Koszty muszą należeć do przedziału [0, 1).")
+    if set(config["candidates"]) != {"random_forest", "xgboost"}:
+        raise ValueError("Eksperyment wymaga kandydatów Random Forest i XGBoost.")
+    if any(not variants for variants in config["candidates"].values()):
+        raise ValueError("Lista kandydatów nie może być pusta.")
+    return config
+
+
+def provenance(data_path, config):
+    sources = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
+               for path in [ROOT / "main.py", *sorted((ROOT / "src").glob("*.py"))]}
+    data_sha = hashlib.sha256(data_path.read_bytes()).hexdigest()
+    payload = {"data_sha256": data_sha, "config": config, "source_sha256": sources}
+    payload["experiment_fingerprint"] = hashlib.sha256(
+        json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()
+    payload["versions"] = {name: importlib.metadata.version(name) for name in
+                           ["numpy", "pandas", "scikit-learn", "xgboost", "statsmodels", "matplotlib"]}
+    return payload
+
+
+def prepare(data, dataset, output):
+    prepared = output / "prepared"
+    prepared.mkdir(parents=True, exist_ok=True)
+    save_data(data, prepared / "ndx_daily_clean.csv")
+    dataset.to_csv(prepared / "dataset.csv", index_label="Date")
+    report = check_data(data)
+    report.update({"feature_rows": len(dataset), "feature_columns": FEATURE_COLUMNS,
+                   "known_targets": int(dataset.target.notna().sum()),
+                   "complete_execution_periods": int(dataset.execution_return.notna().sum()),
+                   "warmup_rows_removed": len(data) - len(dataset),
+                   "first_feature_date": str(dataset.index.min().date()),
+                   "unknown_final_target_is_preserved": bool(pd.isna(dataset.target.iloc[-1]))})
+    write_json(prepared / "data_quality.json", report)
+    returns = calculate_returns(data)
+    pd.DataFrame({name: descriptive_statistics(returns[name]) for name in
+                  ["Return", "Log_Return"]}).to_csv(prepared / "descriptive_statistics.csv")
+    pd.DataFrame({"log_price": adf_test(np.log(data.Close)),
+                  "log_return": adf_test(returns.Log_Return)}).to_csv(prepared / "adf.csv")
+    autocorrelation = calculate_acf(returns.Log_Return).rename(columns={"acf": "return_acf"})
+    autocorrelation["absolute_return_acf"] = calculate_acf(returns.Log_Return.abs()).acf
+    autocorrelation.to_csv(prepared / "acf.csv", index=False)
+    data.groupby(data.index.year).size().rename("sessions").to_csv(prepared / "sessions_by_year.csv")
+    fig, axes = plt.subplots(3, 1, figsize=(10, 10), constrained_layout=True)
+    axes[0].plot(data.index, data.Close, linewidth=0.8)
+    axes[0].set(title="NASDAQ-100: poziom zamknięcia", ylabel="Punkty indeksu")
+    axes[1].hist(returns.Log_Return.dropna(), bins=80, edgecolor="white")
+    axes[1].set(title="Rozkład logarytmicznych stóp zwrotu", xlabel="Zwrot", ylabel="Liczebność")
+    axes[2].plot(autocorrelation.lag.iloc[1:], autocorrelation.return_acf.iloc[1:], label="Zwrot")
+    axes[2].plot(autocorrelation.lag.iloc[1:], autocorrelation.absolute_return_acf.iloc[1:], label="Moduł zwrotu")
+    axes[2].set(title="Autokorelacja", xlabel="Opóźnienie w sesjach", ylabel="ACF")
+    axes[2].axhline(0, color="black", linewidth=0.5)
+    axes[2].legend()
+    fig.savefig(prepared / "data_overview.png", dpi=160)
+    plt.close(fig)
+    print(f"Dane: {len(data)} sesji; {len(dataset)} wierszy po budowie cech.", flush=True)
+
+
+def save_predictions(predictions, path, threshold):
+    saved = predictions.copy()
+    saved["predicted_class"] = (saved.score >= threshold).astype(int)
+    saved.to_csv(path, index_label="signal_date")
+
+
+def save_classification(predictions_by_model, directory, config):
+    directory.mkdir(parents=True, exist_ok=True)
+    rows, yearly = [], []
+    reference_index = next(iter(predictions_by_model.values())).index
+    for name, predictions in predictions_by_model.items():
+        if not predictions.index.equals(reference_index):
+            raise ValueError("Modele nie były oceniane na tych samych sesjach.")
+        save_predictions(predictions, directory / f"predictions_{name}.csv", config["threshold"])
+        rows.append({"model": name, **classification_metrics(predictions, config["threshold"])})
+        for year, block in predictions.groupby(predictions.index.year):
+            yearly.append({"model": name, "year": year,
+                           **classification_metrics(block, config["threshold"])})
+    pd.DataFrame(rows).to_csv(directory / "classification_metrics.csv", index=False)
+    pd.DataFrame(yearly).to_csv(directory / "classification_metrics_by_year.csv", index=False)
+    return pd.DataFrame(rows)
+
+
+def validate(dataset, output, config, origin):
+    print("Walidacja 2018-2021: wybór ustawień według LogLoss.", flush=True)
+    selected, candidates, predictions = choose_parameters(dataset, config["candidates"], config)
+    directory = output / "validation"
+    directory.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame([{**row, "parameters": json.dumps(row["parameters"], sort_keys=True)}
+                  for row in candidates]).to_csv(directory / "candidate_scores.csv", index=False)
+    predictions["majority"] = walk_forward_predict(
+        dataset, "majority", {}, config["validation_start"], config["validation_end"],
+        config["seed"], config["min_train_sessions"])
+    save_classification(predictions, directory, config)
+    selection = {"parameters": selected, "criterion": "minimum validation log_loss",
+                 "refit_schedule": "first signal session of each calendar year",
+                 "experiment_fingerprint": origin["experiment_fingerprint"],
+                 "validation_end": config["validation_end"]}
+    write_json(directory / "selection.json", selection)
+    return selection
+
+
+def evaluate_test(dataset, output, config, origin, selection):
+    if selection["experiment_fingerprint"] != origin["experiment_fingerprint"]:
+        raise ValueError("Dane, kod lub konfiguracja zmieniły się po walidacji. Uruchom ponownie walidację.")
+    print("Końcowy test: ustawienia są zamrożone, przeuczenie następuje raz w roku.", flush=True)
+    directory = output / "test"
+    directory.mkdir(parents=True, exist_ok=True)
+    predictions = {name: walk_forward_predict(
+        dataset, name, parameters, config["test_start"], config["test_end"],
+        config["seed"], config["min_train_sessions"])
+        for name, parameters in {**selection["parameters"], "majority": {}}.items()}
+    classification = save_classification(predictions, directory, config)
+    strategy_rows, sensitivity_rows, curves = [], [], {}
+    reference = predictions["majority"]
+    strategies = {"random_forest": (predictions["random_forest"], None),
+                  "xgboost": (predictions["xgboost"], None),
+                  "buy_and_hold": (reference, 1), "cash": (reference, 0)}
+    for name, (forecast, position) in strategies.items():
+        ledger = backtest(forecast, config["cost_per_side"], config["initial_capital"],
+                          config["threshold"], position=position)
+        ledger.to_csv(directory / f"ledger_{name}.csv", index_label="signal_date")
+        strategy_rows.append({"strategy": name, **strategy_metrics(ledger, config["periods_per_year"])})
+        curves[name] = ledger
+        for cost in config["cost_sensitivity"]:
+            variant = backtest(forecast, cost, config["initial_capital"], config["threshold"], position=position)
+            sensitivity_rows.append({"strategy": name, "cost_per_side": cost,
+                                     **strategy_metrics(variant, config["periods_per_year"])})
+    strategies_table = pd.DataFrame(strategy_rows)
+    strategies_table.to_csv(directory / "strategy_metrics.csv", index=False)
+    pd.DataFrame(sensitivity_rows).to_csv(directory / "cost_sensitivity.csv", index=False)
+    fig, axes = plt.subplots(2, 1, figsize=(10, 8), constrained_layout=True)
+    for name, ledger in curves.items():
+        dates = pd.DatetimeIndex([ledger.execution_date.iloc[0], *ledger.exit_date])
+        equity = np.r_[config["initial_capital"], ledger.equity]
+        axes[0].plot(dates, equity, label=name)
+        axes[1].plot(dates, np.r_[0, ledger.drawdown] * 100, label=name)
+    axes[0].set(title="Końcowy test: hipotetyczna ekspozycja na NASDAQ-100", ylabel="Kapitał umowny")
+    axes[1].set(title="Obsunięcie kapitału", ylabel="Obsunięcie (%)", xlabel="Data")
+    for ax in axes:
+        ax.grid(alpha=0.2)
+        ax.legend()
+    fig.savefig(directory / "equity_and_drawdown.png", dpi=160)
+    plt.close(fig)
+    lines = ["# Wyniki końcowego testu", "", "Ustawienia wybrano na walidacji, przed oceną testu.", "",
+             "| Model | Accuracy | ROC-AUC | LogLoss |", "|---|---:|---:|---:|"]
+    for row in classification.to_dict("records"):
+        lines.append(f"| {row['model']} | {row['accuracy']:.4f} | {row['roc_auc']:.4f} | {row['log_loss']:.4f} |")
+    lines += ["", "| Strategia | Zwrot netto | Maksymalne obsunięcie |", "|---|---:|---:|"]
+    for row in strategy_rows:
+        lines.append(f"| {row['strategy']} | {row['total_return']:.2%} | {row['max_drawdown']:.2%} |")
+    lines += ["", "Koszt zmiany pozycji: " + str(config["cost_per_side"]) + ".",
+              "Uwzględniono wejście i końcowe zamknięcie pozycji. Gotówka nie jest oprocentowana.",
+              "Klasyfikacja i wykonanie dotyczą różnych okresów; ostatnie niepełne wykonanie pominięto.",
+              "To badanie hipotetycznej ekspozycji na indeks, a nie wynik transakcji na rzeczywistym instrumencie."]
+    (directory / "SUMMARY.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(classification[["model", "accuracy", "roc_auc", "log_loss"]].to_string(index=False), flush=True)
+    print(strategies_table[["strategy", "total_return", "max_drawdown"]].to_string(index=False), flush=True)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--stage", choices=["prepare", "validate", "test", "all"], default="all")
+    parser.add_argument("--data", type=Path, default=ROOT / "data/raw/ndx_daily.csv")
+    parser.add_argument("--config", type=Path, default=ROOT / "config.json")
+    parser.add_argument("--output", type=Path, default=ROOT / "results")
+    args = parser.parse_args(argv)
+    started = time.perf_counter()
+    config = read_config(args.config)
+    origin = provenance(args.data, config)
+    data = load_data(args.data)
+    dataset = build_dataset(data)
+    if dataset.empty:
+        raise ValueError("Zbiór jest za krótki do obliczenia wszystkich cech.")
+    args.output.mkdir(parents=True, exist_ok=True)
+    selection = None
+    if args.stage in ["prepare", "all"]:
+        prepare(data, dataset, args.output)
+    if args.stage in ["validate", "all"]:
+        selection = validate(dataset, args.output, config, origin)
+    if args.stage in ["test", "all"]:
+        if selection is None:
+            selection = json.loads((args.output / "validation/selection.json").read_text(encoding="utf-8"))
+        evaluate_test(dataset, args.output, config, origin, selection)
+    write_json(args.output / f"manifest_{args.stage}.json", {
+        **origin, "stage": args.stage, "created_at_utc": datetime.now(timezone.utc),
+        "elapsed_seconds": time.perf_counter() - started,
+        "dataset": check_data(data), "feature_columns": FEATURE_COLUMNS,
+        "refit_schedule": "calendar year; information available at the first signal close",
+    })
+    print(f"Zapisano wyniki: {args.output.resolve()}", flush=True)
+
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+\clearpage
+\subsection*{Plik: \texttt{src/\_\_init\_\_.py}}
+\begin{lstlisting}[style=pythoncode]
+"""Kod eksperymentu NASDAQ-100."""
+\end{lstlisting}
+\clearpage
+\subsection*{Plik: \texttt{src/analysis.py}}
+\begin{lstlisting}[style=pythoncode]
+"""Statystyki zgodne z definicjami użytymi w części teoretycznej."""
+
+import numpy as np
+import pandas as pd
+from statsmodels.tsa.stattools import acf, adfuller
+
+
+def calculate_returns(data, price_column="Close"):
+    df = data.copy()
+    prices = pd.to_numeric(df[price_column], errors="raise")
+    if (prices.dropna() <= 0).any() or np.isinf(prices).any():
+        raise ValueError("Do obliczenia zwrotów potrzebne są dodatnie, skończone ceny.")
+    # Braki nie są automatycznie uzupełniane poprzednią ceną.
+    df["Return"] = prices.pct_change(fill_method=None)
+    df["Log_Return"] = np.log(prices / prices.shift(1))
+    return df
+
+
+def descriptive_statistics(series):
+    values = pd.to_numeric(series, errors="raise").dropna().to_numpy(dtype=float)
+    if len(values) < 2 or not np.isfinite(values).all():
+        raise ValueError("Statystyki wymagają co najmniej dwóch skończonych obserwacji.")
+    centered = values - values.mean()
+    m2 = np.mean(centered ** 2)
+    return pd.Series({
+        "count": len(values), "mean": values.mean(), "median": np.median(values),
+        "variance": values.var(ddof=1), "std": values.std(ddof=1),
+        "min": values.min(), "max": values.max(),
+        # Momenty empiryczne mają mianownik n; wariancja powyżej ma n-1.
+        "skewness": np.mean(centered ** 3) / m2 ** 1.5 if m2 > 0 else np.nan,
+        "excess_kurtosis": np.mean(centered ** 4) / m2 ** 2 - 3 if m2 > 0 else np.nan,
+    })
+
+
+def adf_test(series, maxlag=None):
+    values = pd.to_numeric(series, errors="raise").dropna()
+    if not np.isfinite(values).all() or values.nunique() < 2:
+        raise ValueError("ADF wymaga skończonego, niestałego szeregu.")
+    result = adfuller(values, maxlag=maxlag, regression="c", autolag="AIC")
+    output = {"ADF Statistic": result[0], "p-value": result[1],
+              "lags": result[2], "observations": result[3]}
+    output.update({f"critical_value_{key}": value for key, value in result[4].items()})
+    return pd.Series(output)
+
+
+def calculate_acf(series, nlags=20):
+    values = pd.to_numeric(series, errors="raise").dropna()
+    if nlags < 0 or len(values) <= nlags or not np.isfinite(values).all():
+        raise ValueError("Liczba obserwacji musi przewyższać nlags, a wartości muszą być skończone.")
+    if values.nunique() < 2:
+        raise ValueError("Autokorelacja nie jest określona dla szeregu stałego.")
+    correlations = acf(values, nlags=nlags, fft=True, adjusted=False)
+    return pd.DataFrame({"lag": np.arange(len(correlations)), "acf": correlations})
+\end{lstlisting}
+\clearpage
+\subsection*{Plik: \texttt{src/backtest.py}}
+\begin{lstlisting}[style=pythoncode]
+"""Hipotetyczna ekspozycja na ^NDX od otwarcia t+1 do otwarcia t+2."""
+
+import numpy as np
+import pandas as pd
+
+
+def backtest(predictions, cost=0.0005, initial_capital=10000, threshold=0.5, position=None):
+    """Koszt każdej zmiany pozycji jako część kapitału na początku okresu.
+
+    Zgodnie z uproszczeniem w prezentacji: u = a*R - c*abs(a-a_previous).
+    Przy końcowym zamknięciu pobieramy dodatkowo c od końcowego kapitału.
+    """
+    if not 0 <= cost < 1 or initial_capital <= 0 or not 0 <= threshold <= 1:
+        raise ValueError("Nieprawidłowy koszt, kapitał albo próg.")
+    if not predictions.index.is_unique or not predictions.index.is_monotonic_increasing:
+        raise ValueError("Daty sygnałów muszą być unikalne i rosnące.")
+    ledger = predictions.dropna(subset=["execution_return", "execution_date", "exit_date"]).copy()
+    if ledger.empty:
+        raise ValueError("Brak kompletnych okresów wykonania strategii.")
+    if not ((ledger.index < ledger.execution_date) & (ledger.execution_date < ledger.exit_date)).all():
+        raise ValueError("Transakcja musi następować po sygnale.")
+    if len(ledger) > 1 and not np.array_equal(ledger.exit_date.iloc[:-1].to_numpy(),
+                                            ledger.execution_date.iloc[1:].to_numpy()):
+        raise ValueError("Okresy transakcji nie są ciągłe. Nie wolno pomijać sesji w środku testu.")
+    returns = ledger.execution_return.to_numpy(dtype=float)
+    if not np.isfinite(returns).all() or (returns <= -1).any():
+        raise ValueError("Nieprawidłowe stopy zwrotu wykonania.")
+    if position is None:
+        if not np.isfinite(ledger.score).all():
+            raise ValueError("Brak skończonych ocen modelu.")
+        positions = (ledger.score.to_numpy() >= threshold).astype(int)
+    else:
+        if position not in (0, 1):
+            raise ValueError("Stała pozycja musi wynosić 0 albo 1.")
+        positions = np.full(len(ledger), position, dtype=int)
+    previous = np.r_[0, positions[:-1]]
+    turnover = np.abs(positions - previous)
+    net = positions * returns - cost * turnover
+    terminal_cost = np.zeros(len(ledger))
+    if positions[-1] == 1:
+        terminal_cost[-1] = (1 + net[-1]) * cost
+        net[-1] -= terminal_cost[-1]
+    if (1 + net <= 0).any():
+        raise ValueError("Model dał niedodatni kapitał. Założenia wymagają weryfikacji.")
+    equity = initial_capital * np.cumprod(1 + net)
+    running_max = np.maximum.accumulate(np.r_[initial_capital, equity])[1:]
+    ledger["position"] = positions
+    ledger["turnover"] = turnover
+    ledger["entry"] = ((previous == 0) & (positions == 1)).astype(int)
+    ledger["exit"] = ((previous == 1) & (positions == 0)).astype(int)
+    ledger["transaction_cost_fraction"] = cost * turnover
+    ledger["terminal_cost_fraction"] = terminal_cost
+    ledger["net_return"] = net
+    ledger["equity"] = equity
+    ledger["drawdown"] = 1 - equity / running_max
+    ledger.attrs["initial_capital"] = initial_capital
+    ledger.attrs["terminal_exit"] = int(positions[-1] == 1)
+    return ledger
+
+
+def strategy_metrics(ledger, periods_per_year=252):
+    initial = ledger.attrs["initial_capital"]
+    returns = ledger.net_return
+    std = returns.std(ddof=1)
+    days = (ledger.exit_date.iloc[-1] - ledger.execution_date.iloc[0]).total_seconds() / 86400
+    years = days / 365.25
+    total = ledger.equity.iloc[-1] / initial - 1
+    sharpe = returns.mean() / std if std > 0 else np.nan
+    return {
+        "periods": len(ledger), "total_return": total,
+        "cagr": (1 + total) ** (1 / years) - 1 if years > 0 else np.nan,
+        "annualized_volatility": std * np.sqrt(periods_per_year),
+        "sharpe_per_period_rf_zero": sharpe,
+        "sharpe_annualized_approx_rf_zero": sharpe * np.sqrt(periods_per_year),
+        "max_drawdown": ledger.drawdown.max(), "exposure": ledger.position.mean(),
+        "entries": int(ledger.entry.sum()),
+        "exits_including_terminal": int(ledger.exit.sum()) + ledger.attrs["terminal_exit"],
+        "final_capital": ledger.equity.iloc[-1],
+        "execution_start": str(ledger.execution_date.iloc[0].date()),
+        "execution_end": str(ledger.exit_date.iloc[-1].date()),
+    }
+\end{lstlisting}
+\clearpage
+\subsection*{Plik: \texttt{src/data.py}}
+\begin{lstlisting}[style=pythoncode]
+"""Odczyt danych NASDAQ-100 i jawna kontrola ich jakości."""
+
+import csv
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+
+PRICE_COLUMNS = ["Open", "High", "Low", "Close"]
+
+
+def normalize_data(data):
+    """Ujednolica kolumny, daty i liczby; nie uzupełnia ani nie usuwa sesji."""
+    if data is None or data.empty:
+        raise ValueError("Nie otrzymano żadnych obserwacji.")
+    df = data.copy()
+    if isinstance(df.columns, pd.MultiIndex):
+        if df.columns.nlevels != 2:
+            raise ValueError("Oczekiwano dwóch poziomów nagłówka: Price i Ticker.")
+        tickers = set(df.columns.get_level_values(1))
+        if tickers != {"^NDX"}:
+            raise ValueError(f"Oczekiwano wyłącznie ^NDX, otrzymano: {tickers}.")
+        df.columns = df.columns.get_level_values(0)
+    df.columns = pd.Index([str(c).strip() for c in df.columns])
+    if df.columns.duplicated().any():
+        raise ValueError("Nazwy kolumn nie mogą się powtarzać.")
+    missing = set(PRICE_COLUMNS) - set(df.columns)
+    if missing:
+        raise ValueError(f"Brak wymaganych kolumn: {sorted(missing)}.")
+    try:
+        df.index = pd.DatetimeIndex(pd.to_datetime(df.index, errors="raise"))
+        for column in df.columns:
+            df[column] = pd.to_numeric(df[column], errors="raise")
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Nieprawidłowe daty lub wartości liczbowe w danych.") from exc
+    df.index.name = "Date"
+    df.columns.name = None
+    return df
+
+
+def check_data(data):
+    """Raport kontroli. Funkcja oczekuje już znormalizowanej tabeli."""
+    if not isinstance(data.index, pd.DatetimeIndex):
+        raise ValueError("Indeks musi mieć typ DatetimeIndex.")
+    if not set(PRICE_COLUMNS).issubset(data.columns):
+        raise ValueError("Do kontroli wymagane są kolumny Open, High, Low i Close.")
+    values = data.to_numpy(dtype=float)
+    invalid_ohlc = (
+        (data.Low > data.High)
+        | (data.Open < data.Low)
+        | (data.Open > data.High)
+        | (data.Close < data.Low)
+        | (data.Close > data.High)
+    )
+    price_columns = PRICE_COLUMNS + (["Adj Close"] if "Adj Close" in data else [])
+    return {
+        "rows": len(data),
+        "columns": len(data.columns),
+        "missing_values": int(data.isna().sum().sum()),
+        "infinite_values": int(np.isinf(values).sum()),
+        "missing_dates": int(data.index.isna().sum()),
+        "duplicated_dates": int(data.index.duplicated().sum()),
+        "dates_sorted": bool(data.index.is_monotonic_increasing),
+        "nonpositive_prices": int((data[price_columns] <= 0).sum().sum()),
+        "invalid_ohlc_rows": int(invalid_ohlc.sum()),
+        "negative_volume_rows": int((data.Volume < 0).sum()) if "Volume" in data else 0,
+        "zero_volume_rows": int((data.Volume == 0).sum()) if "Volume" in data else None,
+        "start_date": data.index.min().isoformat() if len(data) else None,
+        "end_date": data.index.max().isoformat() if len(data) else None,
+    }
+
+
+def validate_data(data):
+    report = check_data(data)
+    checks = ["missing_values", "infinite_values", "missing_dates", "duplicated_dates",
+              "nonpositive_prices", "invalid_ohlc_rows", "negative_volume_rows"]
+    problems = [name for name in checks if report[name] != 0]
+    if not report["rows"]:
+        problems.append("empty_data")
+    if not report["dates_sorted"]:
+        problems.append("unsorted_dates")
+    if problems:
+        raise ValueError(f"Dane nie przeszły kontroli: {', '.join(problems)}.")
+    return report
+
+
+def load_data(path):
+    """Obsługuje obecny CSV Yahoo z MultiIndex oraz zwykły CSV z kolumną dat."""
+    path = Path(path)
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.reader(stream)
+        next(reader, [])
+        second_row = next(reader, [])
+    header = [0, 1] if second_row and second_row[0] == "Ticker" else 0
+    data = pd.read_csv(path, header=header, index_col=0)
+    data = normalize_data(data)
+    validate_data(data)
+    return data
+
+
+def save_data(data, path):
+    """Zapisuje wyłącznie sprawdzony zbiór, z jednym wierszem nagłówka."""
+    validate_data(data)
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    data.to_csv(path, index_label="Date")
+
+
+def _download_ndx(**kwargs):
+    # Import jest lokalny: praca na zapisanym CSV nie wymaga połączenia z Yahoo.
+    import yfinance as yf
+
+    data = yf.download("^NDX", auto_adjust=False, multi_level_index=False,
+                       progress=False, **kwargs)
+    data = normalize_data(data)
+    validate_data(data)
+    return data
+
+
+def download_ndx_daily(start="2000-01-01", end=None):
+    """Parametr end jest datą wyłączoną z pobierania."""
+    return _download_ndx(start=start, end=end, interval="1d")
+
+
+def download_ndx_hourly(period="2y"):
+    return _download_ndx(period=period, interval="1h")
+
+
+def download_ndx_5minutes(period="60d"):
+    return _download_ndx(period=period, interval="5m")
+\end{lstlisting}
+\clearpage
+\subsection*{Plik: \texttt{src/features.py}}
+\begin{lstlisting}[style=pythoncode]
+"""Cechy dostępne po zamknięciu sesji i oddzielne kolumny przyszłych wyników."""
+
+import numpy as np
+import pandas as pd
+
+from .analysis import calculate_returns
+from .data import validate_data
+
+
+FEATURE_COLUMNS = [f"log_return_lag_{lag}" for lag in range(5)] + [
+    "volatility_20", "rsi_14", "roc_10", "macd_relative", "macd_hist_relative"
+]
+
+
+def seeded_ema(series, period):
+    """Pierwsza EMA to średnia z pierwszych period dostępnych wartości."""
+    if period < 1:
+        raise ValueError("Okres EMA musi być dodatni.")
+    values = series.to_numpy(dtype=float)
+    output = np.full(len(values), np.nan)
+    available = np.flatnonzero(~np.isnan(values))
+    if not len(available):
+        return pd.Series(output, index=series.index)
+    start = available[0]
+    if not np.isfinite(values[start:]).all():
+        raise ValueError("EMA dopuszcza wyłącznie początkowe braki wartości.")
+    first = start + period - 1
+    if first >= len(values):
+        return pd.Series(output, index=series.index)
+    output[first] = values[start:first + 1].mean()
+    alpha = 2 / (period + 1)
+    for i in range(first + 1, len(values)):
+        output[i] = alpha * values[i] + (1 - alpha) * output[i - 1]
+    return pd.Series(output, index=series.index)
+
+
+def calculate_rsi(prices, period=14):
+    """Wygładzanie Wildera; start od średnich z pierwszych period zmian."""
+    if period < 1 or prices.isna().any() or not np.isfinite(prices).all():
+        raise ValueError("RSI wymaga dodatniego okresu i pełnego szeregu cen.")
+    changes = prices.diff()
+    gains = changes.clip(lower=0).to_numpy(dtype=float)
+    losses = (-changes).clip(lower=0).to_numpy(dtype=float)
+    result = np.full(len(prices), np.nan)
+    if len(prices) <= period:
+        return pd.Series(result, index=prices.index)
+    average_gain = gains[1:period + 1].mean()
+    average_loss = losses[1:period + 1].mean()
+    for i in range(period, len(prices)):
+        if i > period:
+            average_gain = ((period - 1) * average_gain + gains[i]) / period
+            average_loss = ((period - 1) * average_loss + losses[i]) / period
+        total = average_gain + average_loss
+        result[i] = 100 * average_gain / total if total > 0 else 50.0
+    return pd.Series(result, index=prices.index)
+
+
+def build_dataset(data):
+    validate_data(data)
+    df = calculate_returns(data)
+    for lag in range(5):
+        df[f"log_return_lag_{lag}"] = df.Log_Return.shift(lag)
+    df["volatility_20"] = df.Log_Return.rolling(20, min_periods=20).std(ddof=1)
+    df["rsi_14"] = calculate_rsi(df.Close)
+    df["momentum_10"] = df.Close - df.Close.shift(10)
+    df["roc_10"] = 100 * (df.Close / df.Close.shift(10) - 1)
+    df["macd"] = seeded_ema(df.Close, 12) - seeded_ema(df.Close, 26)
+    df["macd_signal"] = seeded_ema(df.macd, 9)
+    df["macd_hist"] = df.macd - df.macd_signal
+    # Względne wersje ograniczają zależność skali wskaźnika od poziomu indeksu.
+    df["macd_relative"] = df.macd / df.Close
+    df["macd_hist_relative"] = df.macd_hist / df.Close
+
+    dates = pd.Series(df.index, index=df.index)
+    df["label_date"] = dates.shift(-1)
+    df["target_return"] = df.Close.shift(-1) / df.Close - 1
+    df["target"] = (df.target_return > 0).astype("Int64").where(df.target_return.notna())
+    df["execution_date"] = dates.shift(-1)
+    df["exit_date"] = dates.shift(-2)
+    df["execution_return"] = df.Open.shift(-2) / df.Open.shift(-1) - 1
+    # Usuwamy tylko początkowy okres budowy cech. Przyszłe etykiety pozostają puste.
+    df = df.dropna(subset=FEATURE_COLUMNS).copy()
+    if not np.isfinite(df[FEATURE_COLUMNS].to_numpy()).all():
+        raise ValueError("Cechy zawierają nieskończone wartości.")
+    return df
+\end{lstlisting}
+\clearpage
+\subsection*{Plik: \texttt{src/models.py}}
+\begin{lstlisting}[style=pythoncode]
+"""Wspólne uczenie i ocena modeli; czas dostępności etykiety jest sprawdzany jawnie."""
+
+import numpy as np
+import pandas as pd
+from sklearn.dummy import DummyClassifier
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import (accuracy_score, balanced_accuracy_score, brier_score_loss,
+                             confusion_matrix, f1_score, log_loss, precision_score,
+                             recall_score, roc_auc_score)
+
+from .features import FEATURE_COLUMNS
+
+
+def make_model(name, parameters, seed):
+    if name == "majority":
+        return DummyClassifier(strategy="prior")
+    if name == "random_forest":
+        return RandomForestClassifier(random_state=seed, n_jobs=2, **parameters)
+    if name == "xgboost":
+        from xgboost import XGBClassifier
+        return XGBClassifier(objective="binary:logistic", eval_metric="logloss",
+                             tree_method="hist", base_score=0.5, random_state=seed,
+                             n_jobs=2, **parameters)
+    raise ValueError(f"Nieznany model: {name}.")
+
+
+def classification_metrics(predictions, threshold=0.5):
+    y = predictions.target.to_numpy(dtype=int)
+    score = predictions.score.to_numpy(dtype=float)
+    if not len(y) or not np.isfinite(score).all() or ((score < 0) | (score > 1)).any():
+        raise ValueError("Brak prognoz lub nieprawidłowe oceny modelu.")
+    predicted = (score >= threshold).astype(int)
+    tn, fp, fn, tp = confusion_matrix(y, predicted, labels=[0, 1]).ravel()
+    return {
+        "observations": len(y), "accuracy": accuracy_score(y, predicted),
+        "balanced_accuracy": balanced_accuracy_score(y, predicted),
+        "precision": precision_score(y, predicted, zero_division=0),
+        "recall": recall_score(y, predicted, zero_division=0),
+        "f1": f1_score(y, predicted, zero_division=0),
+        "roc_auc": roc_auc_score(y, score) if len(np.unique(y)) == 2 else np.nan,
+        "log_loss": log_loss(y, score, labels=[0, 1]),
+        "brier_score": brier_score_loss(y, score),
+        "tn": int(tn), "fp": int(fp), "fn": int(fn), "tp": int(tp),
+    }
+
+
+def walk_forward_predict(dataset, name, parameters, start, end, seed=42, min_train=504):
+    """Przeuczenie na pierwszej sesji każdego roku, ustawienia pozostają stałe."""
+    start, end = pd.Timestamp(start), pd.Timestamp(end)
+    evaluation = dataset.loc[(dataset.index >= start) & (dataset.index <= end)
+                             & dataset.target.notna() & (dataset.label_date <= end)]
+    if evaluation.empty:
+        raise ValueError("Brak znanych etykiet w wybranym okresie oceny.")
+    parts = []
+    for year in evaluation.index.year.unique():
+        block = evaluation.loc[evaluation.index.year == year]
+        asof = block.index[0]
+        # Po zamknięciu t znamy y_(t-1); nie znamy y_t ani dalszych etykiet.
+        train = dataset.loc[(dataset.index < asof) & dataset.target.notna()
+                            & (dataset.label_date <= asof)]
+        if len(train) < min_train or train.target.nunique() < 2:
+            raise ValueError(f"Za mało danych uczących lub jedna klasa w roku {year}.")
+        model = make_model(name, parameters, seed)
+        model.fit(train[FEATURE_COLUMNS], train.target.astype(int))
+        positive_column = list(model.classes_).index(1)
+        output = block[["target", "label_date", "target_return", "execution_date",
+                        "exit_date", "execution_return"]].copy()
+        output["score"] = model.predict_proba(block[FEATURE_COLUMNS])[:, positive_column]
+        output["fit_date"] = asof
+        output["train_last_feature_date"] = train.index.max()
+        output["train_last_label_date"] = train.label_date.max()
+        output["train_rows"] = len(train)
+        output["model"] = name
+        parts.append(output)
+    result = pd.concat(parts).sort_index()
+    result.index.name = "signal_date"
+    return result
+
+
+def choose_parameters(dataset, candidates, config):
+    """Wybór według LogLoss na walidacji; końcowy test nie uczestniczy w wyborze."""
+    rows, selected, selected_predictions = [], {}, {}
+    for name, variants in candidates.items():
+        best_loss = np.inf
+        for number, parameters in enumerate(variants):
+            predictions = walk_forward_predict(
+                dataset, name, parameters, config["validation_start"], config["validation_end"],
+                config["seed"], config["min_train_sessions"])
+            metrics = classification_metrics(predictions, config["threshold"])
+            rows.append({"model": name, "candidate": number,
+                         "parameters": parameters, **metrics})
+            if metrics["log_loss"] < best_loss:
+                best_loss = metrics["log_loss"]
+                selected[name] = parameters
+                selected_predictions[name] = predictions
+    return selected, rows, selected_predictions
+\end{lstlisting}
+\clearpage
+\end{document}

@@ -1,0 +1,33 @@
+{
+  "rows": 6728,
+  "columns": 6,
+  "missing_values": 0,
+  "infinite_values": 0,
+  "missing_dates": 0,
+  "duplicated_dates": 0,
+  "dates_sorted": true,
+  "nonpositive_prices": 0,
+  "invalid_ohlc_rows": 0,
+  "negative_volume_rows": 0,
+  "zero_volume_rows": 0,
+  "start_date": "2000-01-03T00:00:00",
+  "end_date": "2026-10-02T00:00:00",
+  "feature_rows": 6695,
+  "feature_columns": [
+    "log_return_lag_0",
+    "log_return_lag_1",
+    "log_return_lag_2",
+    "log_return_lag_3",
+    "log_return_lag_4",
+    "volatility_20",
+    "rsi_14",
+    "roc_10",
+    "macd_relative",
+    "macd_hist_relative"
+  ],
+  "known_targets": 6694,
+  "complete_execution_periods": 6693,
+  "warmup_rows_removed": 33,
+  "first_feature_date": "2000-02-18",
+  "unknown_final_target_is_preserved": true
+}

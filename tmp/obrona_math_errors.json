@@ -1,0 +1,6 @@
+[
+  [
+    "D\nQ=\\frac1{\\sqrt2}\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix},\\quad\nR=\\begin{pmatrix}\\sqrt2&1/\\sqrt2\\\\0&1/\\sqrt2\\end{pmatrix}.\n",
+    "ParseSyntaxException: Expected \\frac{num}{den}, found '1'  (at char 7), (line:1, col:8)"
+  ]
+]

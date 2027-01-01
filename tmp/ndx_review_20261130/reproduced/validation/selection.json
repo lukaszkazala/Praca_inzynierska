@@ -1,0 +1,22 @@
+{
+  "parameters": {
+    "random_forest": {
+      "n_estimators": 200,
+      "max_depth": 4,
+      "min_samples_leaf": 20,
+      "max_features": "sqrt"
+    },
+    "xgboost": {
+      "n_estimators": 150,
+      "max_depth": 2,
+      "learning_rate": 0.03,
+      "reg_lambda": 5.0,
+      "subsample": 1.0,
+      "colsample_bytree": 1.0
+    }
+  },
+  "criterion": "minimum validation log_loss",
+  "refit_schedule": "first signal session of each calendar year",
+  "experiment_fingerprint": "70eb9d52302754fdd2b73ec6da3b6ed1bbdc45ca46697c65df772e6cfec81249",
+  "validation_end": "2021-12-31"
+}

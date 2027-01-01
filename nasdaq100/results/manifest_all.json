@@ -1,0 +1,103 @@
+{
+  "data_sha256": "500509bc9d112dd816ec92c154328ae91051c4c9153da088423780aab2474acb",
+  "config": {
+    "validation_start": "2018-01-01",
+    "validation_end": "2021-12-31",
+    "test_start": "2022-01-01",
+    "test_end": "2026-10-02",
+    "seed": 42,
+    "threshold": 0.5,
+    "min_train_sessions": 504,
+    "initial_capital": 10000,
+    "cost_per_side": 0.0005,
+    "cost_sensitivity": [
+      0.0,
+      0.0005,
+      0.001
+    ],
+    "periods_per_year": 252,
+    "candidates": {
+      "random_forest": [
+        {
+          "n_estimators": 200,
+          "max_depth": 4,
+          "min_samples_leaf": 20,
+          "max_features": "sqrt"
+        },
+        {
+          "n_estimators": 200,
+          "max_depth": 8,
+          "min_samples_leaf": 40,
+          "max_features": "sqrt"
+        }
+      ],
+      "xgboost": [
+        {
+          "n_estimators": 150,
+          "max_depth": 2,
+          "learning_rate": 0.03,
+          "reg_lambda": 5.0,
+          "subsample": 1.0,
+          "colsample_bytree": 1.0
+        },
+        {
+          "n_estimators": 150,
+          "max_depth": 3,
+          "learning_rate": 0.03,
+          "reg_lambda": 10.0,
+          "subsample": 1.0,
+          "colsample_bytree": 1.0
+        }
+      ]
+    }
+  },
+  "source_sha256": {
+    "main.py": "e66315abd759af76a42ff43916b2599c54a73cdaf490cc5660e932f70de45062",
+    "src\\__init__.py": "46487b076923a220e8557e85d02deb3d6e6836ea794184bfeec7729e64ce4ffc",
+    "src\\analysis.py": "2382847dce6f8c63c751cf42767c58584662d65fd10131df6709479d7f321cf1",
+    "src\\backtest.py": "9c7b15ce19e919872066f607d3d5822e571f2afd9cbe4fe82df19ea95ac7e775",
+    "src\\data.py": "26925bdadedb6f392322f3a6eaed55d12ae9f4f45e5d437a823f14592d309861",
+    "src\\features.py": "4ba0d417769fcb97fe3cfa98cc9b84712bb5e921b3e09a7480ebf8ecb0c8a3da",
+    "src\\models.py": "b66f0b3ce6ec9073fe4c0915911017c3d15e409730c3e4fea76edb2dba90064c"
+  },
+  "experiment_fingerprint": "70eb9d52302754fdd2b73ec6da3b6ed1bbdc45ca46697c65df772e6cfec81249",
+  "versions": {
+    "numpy": "2.2.5",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.7.2",
+    "xgboost": "3.1.2",
+    "statsmodels": "0.14.6",
+    "matplotlib": "3.10.1"
+  },
+  "stage": "all",
+  "created_at_utc": "2026-11-23T15:06:18.071189+00:00",
+  "elapsed_seconds": 14.666955200002121,
+  "dataset": {
+    "rows": 6728,
+    "columns": 6,
+    "missing_values": 0,
+    "infinite_values": 0,
+    "missing_dates": 0,
+    "duplicated_dates": 0,
+    "dates_sorted": true,
+    "nonpositive_prices": 0,
+    "invalid_ohlc_rows": 0,
+    "negative_volume_rows": 0,
+    "zero_volume_rows": 0,
+    "start_date": "2000-01-03T00:00:00",
+    "end_date": "2026-10-02T00:00:00"
+  },
+  "feature_columns": [
+    "log_return_lag_0",
+    "log_return_lag_1",
+    "log_return_lag_2",
+    "log_return_lag_3",
+    "log_return_lag_4",
+    "volatility_20",
+    "rsi_14",
+    "roc_10",
+    "macd_relative",
+    "macd_hist_relative"
+  ],
+  "refit_schedule": "calendar year; information available at the first signal close"
+}

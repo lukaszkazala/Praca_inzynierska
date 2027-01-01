@@ -1,0 +1,11 @@
+note: Running TeX ...
+note: downloading article.cls
+Fontconfig error: Cannot load default config file: No such file: (null)
+note: downloading array.sty
+note: downloading longtable.sty
+note: Rerunning TeX because "skrypt_prezentacji_nasdaq100.aux" changed ...
+note: Running xdvipdfmx ...
+note: downloading cmex10.pfb
+note: Writing `C:\Users\Kazaluka\Documents\ChatGPT\Praca inżynierska\tmp\script_pdf\skrypt_prezentacji_nasdaq100.log` (15.5634765625 KiB)
+note: Writing `C:\Users\Kazaluka\Documents\ChatGPT\Praca inżynierska\tmp\script_pdf\skrypt_prezentacji_nasdaq100.pdf` (145.10546875 KiB)
+note: Skipped writing 1 intermediate files (use --keep-intermediates to keep them)

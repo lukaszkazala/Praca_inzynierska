@@ -1,0 +1,762 @@
+% Kompilator w Overleaf: pdfLaTeX. Plik jest samodzielny.
+% Zmień \notatkifalse na \notatkitrue, aby otrzymać skrypt wystąpienia.
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+  \setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+  \setsansfont{lmsans10-regular.otf}[BoldFont=lmsans10-bold.otf,ItalicFont=lmsans10-oblique.otf,BoldItalicFont=lmsans10-boldoblique.otf]
+\fi
+\usepackage[polish]{babel}
+\usepackage{amsmath,amssymb,booktabs}
+\usetheme{Madrid}
+\definecolor{Blue}{HTML}{3333B2}
+\definecolor{Lavender}{HTML}{DEDEFF}
+\definecolor{PaleLavender}{HTML}{F5F5FF}
+\definecolor{Teal}{HTML}{D6E9E8}
+\definecolor{PaleTeal}{HTML}{F2FAF9}
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{structure}{fg=Blue}
+\setbeamercolor{frametitle}{fg=Blue,bg=white}
+\setbeamercolor{block title}{fg=black,bg=Lavender}
+\setbeamercolor{block body}{fg=black,bg=PaleLavender}
+\setbeamercolor{block title example}{fg=black,bg=Teal}
+\setbeamercolor{block body example}{fg=black,bg=PaleTeal}
+\setbeamercolor{palette primary}{fg=white,bg=Blue!65}
+\setbeamercolor{palette secondary}{fg=white,bg=Blue!80}
+\setbeamercolor{palette tertiary}{fg=white,bg=Blue}
+\setbeamerfont{frametitle}{size=\Large,series=\mdseries}
+\setbeamerfont{block title}{size=\normalsize,series=\mdseries}
+\setbeamerfont{block body}{size=\small}
+\setbeamerfont{block title example}{size=\normalsize,series=\mdseries}
+\setbeamerfont{block body example}{size=\small}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}[circle]
+\setbeamersize{text margin left=4mm,text margin right=4mm}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\newcommand{\ind}[1]{\mathbf{1}\!\left\{#1\right\}}
+\newcommand{\odn}[1]{\hyperlink{ref-#1}{[\csname nr@#1\endcsname]}}
+\newcommand{\ozn}[1]{\par\smallskip{\scriptsize\raggedright\textit{gdzie} #1\par}}
+\newcommand{\zrodlo}[1]{\hypertarget{ref-#1}{}\csname zrodlo@#1\endcsname}
+\newcommand{\wniosek}[2]{\begin{exampleblock}{Wniosek #1}#2\end{exampleblock}}
+\newenvironment{dowod}{\par\smallskip\begingroup\setlength{\fboxsep}{4pt}\begin{lrbox}{\proofbox}\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}\footnotesize\textbf{Dowód.}\ }{\hfill$\square$\end{minipage}\end{lrbox}\noindent\fcolorbox{Blue!40}{PaleLavender}{\usebox{\proofbox}}\par\endgroup\smallskip}
+\newsavebox{\proofbox}
+\newif\ifnotatki
+\notatkifalse
+\ifnotatki\setbeameroption{show only notes}\fi
+\title[Prognozowanie NASDAQ-100]{Analiza efektywności algorytmów uczenia maszynowego w prognozowaniu szeregów czasowych na przykładzie strategii inwestycyjnej dla indeksu NASDAQ-100}
+\subtitle{Definicje, twierdzenia, lematy i wnioski}
+\author[Łukasz Kazała]{Łukasz Kazała}
+\institute[]{Politechnika Krakowska\\Matematyka stosowana}
+\date[Listopad 2026]{Listopad 2026}
+
+\expandafter\newcommand\csname zrodlo@cont\endcsname{R. Cont (2001), \textit{Empirical properties of asset returns: stylized facts and statistical issues}, Quantitative Finance 1(2), 223--236. \href{https://doi.org/10.1080/713665670}{DOI}.}
+\expandafter\newcommand\csname zrodlo@breiman\endcsname{L. Breiman (2001), \textit{Random Forests}, Machine Learning 45, 5--32. \href{https://doi.org/10.1023/A:1010933404324}{DOI}.}
+\expandafter\newcommand\csname zrodlo@chen\endcsname{T. Chen, C. Guestrin (2016), \textit{XGBoost: A Scalable Tree Boosting System}. \href{https://arxiv.org/abs/1603.02754}{arXiv:1603.02754}.}
+\expandafter\newcommand\csname zrodlo@fpp\endcsname{R.J. Hyndman, G. Athanasopoulos (2021), \textit{Forecasting: Principles and Practice}, wyd. 3, OTexts. \href{https://otexts.com/fpp3/}{Tekst}.}
+\expandafter\newcommand\csname zrodlo@df\endcsname{D.A. Dickey, W.A. Fuller (1979), \textit{Distribution of the Estimators for Autoregressive Time Series with a Unit Root}, JASA 74(366), 427--431. \href{https://doi.org/10.1080/01621459.1979.10482531}{DOI}.}
+\expandafter\newcommand\csname zrodlo@sd\endcsname{S.E. Said, D.A. Dickey (1984), \textit{Testing for Unit Roots in Autoregressive-Moving Average Models of Unknown Order}, Biometrika 71(3), 599--607. \href{https://doi.org/10.1093/biomet/71.3.599}{DOI}.}
+\expandafter\newcommand\csname zrodlo@cart\endcsname{L. Breiman, J.H. Friedman, R.A. Olshen, C.J. Stone (1984), \textit{Classification and Regression Trees}, Wadsworth. \href{https://www.routledge.com/Classification-and-Regression-Trees/Breiman-Friedman-Olshen-Stone/p/book/9781315139470}{Wydanie}.}
+\expandafter\newcommand\csname zrodlo@hanley\endcsname{J.A. Hanley, B.J. McNeil (1982), \textit{The Meaning and Use of the Area under a Receiver Operating Characteristic (ROC) Curve}, Radiology 143(1), 29--36. \href{https://doi.org/10.1148/radiology.143.1.7063747}{DOI}.}
+\expandafter\newcommand\csname zrodlo@sharpe\endcsname{W.F. Sharpe (1994), \textit{The Sharpe Ratio}, Journal of Portfolio Management 21(1), 49--58. \href{https://web.stanford.edu/~wfsharpe/art/sr/SR.htm}{Tekst}.}
+\expandafter\newcommand\csname zrodlo@wilder\endcsname{J. Welles Wilder Jr. (1978), \textit{New Concepts in Technical Trading Systems}, Trend Research. \href{https://books.google.com/books?id=WesJAQAAMAAJ}{Katalog}.}
+\expandafter\newcommand\csname zrodlo@aaii\endcsname{R.A. Rondeau (2017), \textit{Classic Technical Indicators: The Basics of the RSI}, AAII. \href{https://www.aaii.com/journal/article/classic-technical-indicators-the-basics-of-the-relative-strength-index}{Tekst}.}
+\expandafter\newcommand\csname zrodlo@talib\endcsname{TA-Lib, \textit{Momentum (MOM)} i \textit{Rate of Change (ROC)}. \href{https://ta-lib.org/functions/mom.html}{MOM}, \href{https://ta-lib.org/functions/roc.html}{ROC}.}
+\expandafter\newcommand\csname zrodlo@fidelitymacd\endcsname{Fidelity Learning Center, \textit{MACD}, Technical Indicator Guide. \href{https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/macd}{Tekst}.}\expandafter\newcommand\csname zrodlo@sklearn\endcsname{scikit-learn, \textit{Metrics and scoring: quantifying the quality of predictions}, sekcja 3.4. \href{https://scikit-learn.org/stable/modules/model_evaluation.html}{Dokumentacja}.}
+\expandafter\newcommand\csname nr@cont\endcsname{1}
+\expandafter\newcommand\csname nr@breiman\endcsname{2}
+\expandafter\newcommand\csname nr@chen\endcsname{3}
+\expandafter\newcommand\csname nr@fpp\endcsname{4}
+\expandafter\newcommand\csname nr@df\endcsname{5}
+\expandafter\newcommand\csname nr@sd\endcsname{6}
+\expandafter\newcommand\csname nr@cart\endcsname{7}
+\expandafter\newcommand\csname nr@hanley\endcsname{8}
+\expandafter\newcommand\csname nr@sharpe\endcsname{9}
+\expandafter\newcommand\csname nr@wilder\endcsname{10}
+\expandafter\newcommand\csname nr@aaii\endcsname{11}
+\expandafter\newcommand\csname nr@talib\endcsname{12}
+\expandafter\newcommand\csname nr@fidelitymacd\endcsname{13}
+\expandafter\newcommand\csname nr@sklearn\endcsname{14}
+\begin{document}
+
+\begin{frame}\titlepage
+\note{
+  \textbf{1. Strona tytułowa \enspace (0:00--0:17)}\par
+  Dzień dobry. Nazywam się Łukasz Kazała. Pokażę, jak z notowań NASDAQ-100 można przewidywać kierunek kolejnej sesji i jak sprawdzić, czy taka prognoza przydaje się w strategii inwestycyjnej.
+}
+\end{frame}
+
+\begin{frame}[t]{Plan prezentacji}
+\begin{enumerate}
+\item Cel pracy i szereg czasowy.
+\item Stopy zwrotu i własności szeregu.
+\item Wskaźniki opisujące zachowanie indeksu.
+\item Walidacja chronologiczna i modele uczenia maszynowego.
+\item Ocena prognoz, wyniku strategii i ryzyka.
+\end{enumerate}
+
+\note{
+  \textbf{2. Plan prezentacji \enspace (0:17--0:38)}\par
+  Najpierw wyjaśnię, czym jest szereg czasowy i jak mierzę zmiany indeksu. Potem przejdę do wskaźników i dwóch modeli: lasu losowego oraz XGBoost. Na końcu pokażę, jak oceniam trafność prognoz i wynik strategii po kosztach.
+}
+\end{frame}
+
+\begin{frame}[t]{Cel i problem badawczy}
+\begin{block}{Cel pracy}
+Porównać las losowy (Random Forest) i XGBoost w prognozowaniu kierunku
+dziennej zmiany NASDAQ-100 oraz ocenić wynik strategii po kosztach transakcyjnych.
+\end{block}
+\begin{block}{Zakres badania}
+\begin{itemize}
+\item Prognoza wzrostu na następnej sesji na podstawie danych historycznych.
+\item Porównanie z klasą większościową wyznaczoną na danych uczących.
+\item Ocena kapitału i ryzyka względem kupna i utrzymania pozycji (Buy and Hold).
+\end{itemize}
+\end{block}
+\begin{exampleblock}{Cel oceny}
+Sprawdzić trafność prognoz oraz ich znaczenie dla wyniku strategii.
+\end{exampleblock}
+
+\note{
+  \textbf{3. Cel i problem badawczy \enspace (0:38--1:18)}\par
+  Porównuję modele na dwóch poziomach. Najpierw sprawdzam, czy rozpoznają wzrosty lepiej od prostej reguły, która zawsze wybiera najczęstszą klasę w danych uczących. Potem sprawdzam, jak ich sygnały wpływają na kapitał i ryzyko. Punktem odniesienia jest kupno na początku badanego okresu i utrzymanie pozycji do końca.
+}
+\end{frame}
+
+\begin{frame}[t]{Szereg czasowy}
+\begin{block}{Definicja 1. Szereg czasowy (Time Series) \odn{fpp}}
+Szereg czasowy to obserwacje uporządkowane według czasu. W pracy zapisuję
+poziomy indeksu na zamknięciu kolejnych sesji
+\[
+P_1,P_2,\ldots,P_T.
+\]
+\ozn{$t$ -- numer sesji; $T$ -- liczba sesji; $P_t>0$ -- poziom indeksu na zamknięciu sesji $t$.}
+\end{block}
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule Sesja & 1 & 2 & 3\\\midrule
+Poziom indeksu (pkt) & $20\,000$ & $20\,200$ & $20\,100$\\\bottomrule
+\end{tabular}
+\end{center}
+\wniosek{1. Znaczenie kolejności}{Kolejność obserwacji pozwala opisać zmiany indeksu w czasie. Tabela zawiera dane przykładowe.}
+
+\note{
+  \textbf{4. Szereg czasowy \enspace (1:18--2:09)}\par
+  Szereg czasowy to po prostu kolejne pomiary zapisane w takiej kolejności, w jakiej je wykonano. W mojej pracy zapisuję poziom indeksu na koniec każdej sesji. W tym przykładzie najpierw mam dwadzieścia tysięcy punktów, potem dwadzieścia tysięcy dwieście i na końcu dwadzieścia tysięcy sto. Litera $t$ oznacza numer sesji, a $P_t$ to wartość indeksu na jej koniec. Z kolejności widzę, że indeks najpierw wzrósł, a potem spadł. Na kolejnym slajdzie pokażę, jak tę pierwszą zmianę wyrazić w procentach.
+}
+\end{frame}
+
+\begin{frame}[t]{Prosta stopa zwrotu}
+\begin{block}{Definicja 2. Prosta stopa zwrotu (Simple Return) \odn{cont}}
+Dla dodatnich poziomów indeksu $P_{t-1}$ i $P_t$ definiujemy
+\[
+R_t=\frac{P_t-P_{t-1}}{P_{t-1}}=\frac{P_t}{P_{t-1}}-1.
+\]
+\ozn{$t$ -- bieżąca sesja; $P_t$ -- bieżące zamknięcie; $P_{t-1}$ -- poprzednie zamknięcie; $R_t$ -- względna zmiana poziomu indeksu.}
+\end{block}
+\textbf{Przykład.} Dla zmiany z $20\,000$ do $20\,200$ pkt
+\[
+R_t=\frac{200}{20\,000}=0{,}01=1\%.
+\]
+\wniosek{2. Interpretacja}{Prosta stopa zwrotu podaje względną zmianę indeksu. W przykładzie indeks wzrósł o $1\%$.}
+
+\note{
+  \textbf{5. Prosta stopa zwrotu \enspace (2:09--2:38)}\par
+  Duże $P_t$ to poziom indeksu na koniec sesji. Od niego odejmuję poprzedni poziom i dzielę przez poprzedni poziom. Tutaj indeks wzrósł o dwieście punktów z dwudziestu tysięcy. Dwieście podzielone przez dwadzieścia tysięcy daje jeden procent.
+}
+\end{frame}
+
+\begin{frame}[t]{Logarytmiczna stopa zwrotu}
+\begin{block}{Definicja 3. Logarytmiczna stopa zwrotu (Log Return) \odn{cont}}
+Dla $P_{t-1},P_t>0$ definiujemy
+\[
+r_t=\ln\frac{P_t}{P_{t-1}}=\ln P_t-\ln P_{t-1}=\ln(1+R_t).
+\]
+\ozn{$r_t$ -- zwrot logarytmiczny; $R_t$ -- zwrot prosty; $P_t,P_{t-1}$ -- kolejne zamknięcia; $\ln$ -- logarytm naturalny.}
+\end{block}
+\textbf{Zależność odwrotna.} $R_t=e^{r_t}-1$. Dla $R_t=1\%$ mamy
+$r_t=\ln(1{,}01)\approx0{,}00995$.
+\wniosek{3. Kierunek zmiany}{Logarytm jest rosnący, więc $r_t$ i $R_t$ mają ten sam znak. Obie miary wskazują ten sam kierunek zmiany.}
+
+\note{
+  \textbf{6. Logarytmiczna stopa zwrotu \enspace (2:38--3:06)}\par
+  Małe $r_t$ to logarytm ilorazu bieżącego i poprzedniego poziomu indeksu. Gdy indeks rośnie, iloraz jest większy od jedności, więc logarytm jest dodatni. Oba rodzaje zwrotów pokazują ten sam kierunek. Zwroty logarytmiczne mają dodatkową zaletę, którą widać przy łączeniu kilku sesji.
+}
+\end{frame}
+
+\begin{frame}[t]{Łączenie zwrotów z kilku sesji}
+\begin{block}{Twierdzenie 1. Addytywność zwrotów logarytmicznych \odn{cont}}
+Jeśli $P_a,\ldots,P_b>0$ oraz $a<b$, to
+\[
+\sum_{j=a+1}^{b}r_j=\ln\frac{P_b}{P_a}.
+\]
+\ozn{$a,b$ -- sesja początkowa i końcowa; $j$ -- indeks sesji; $r_j=\ln(P_j/P_{j-1})$; $\sum$ -- suma.}
+\end{block}
+\begin{dowod}
+W sumie $\sum_{j=a+1}^{b}(\ln P_j-\ln P_{j-1})$ wyrazy pośrednie się redukują.
+Pozostaje $\ln P_b-\ln P_a=\ln(P_b/P_a)$.
+\end{dowod}
+\wniosek{4. Zwrot za cały okres}{Zwroty logarytmiczne dodajemy. Zwrot prosty za ten sam okres wynosi
+$\displaystyle \frac{P_b}{P_a}-1=\exp\!\left(\sum_{j=a+1}^{b}r_j\right)-1$.}
+
+\note{
+  \textbf{7. Twierdzenie 1. Addytywność zwrotów logarytmicznych \enspace (3:06--3:54)}\par
+  $a$ oznacza początek okresu, $b$ jego koniec, a $j$ numer kolejnej sesji. [Wskaż różnicę logarytmów.] Logarytm każdego pośredniego poziomu raz dodaję i raz odejmuję. Zostają tylko logarytmy z końca i początku okresu. Dlatego zwroty logarytmiczne mogę dodać. Przy prostych stopach zwrotu mnożę czynniki $1+R_j$. Wzrost o dziesięć procent, a potem spadek o dziesięć procent dają razem minus jeden procent.
+}
+\end{frame}
+
+\begin{frame}[t]{Słaba stacjonarność i autokorelacja}
+\begin{block}{Definicja 4. Słaba stacjonarność (Weak Stationarity) \odn{fpp}}
+Proces $(X_t)$ o skończonych drugich momentach jest słabo stacjonarny,
+gdy dla wszystkich dopuszczalnych $t,k$
+\[
+\mathbb E[X_t]=\mu,\qquad \operatorname{Cov}(X_t,X_{t-k})=\gamma(k).
+\]
+Dla $\gamma(0)>0$ autokorelacja wynosi $\rho(k)=\gamma(k)/\gamma(0)$.
+\ozn{$X_t$ -- zmienna procesu w chwili $t$; $\mu$ -- stała średnia; $k$ -- opóźnienie;
+$\mathbb E$ -- wartość oczekiwana; $\operatorname{Cov}$ -- kowariancja;
+$\gamma(k)$ -- autokowariancja; $\gamma(0)$ -- wariancja; $\rho(k)$ -- autokorelacja (Autocorrelation).}
+\end{block}
+\wniosek{5. Co sprawdzić w danych}{Średnia i wariancja są stałe, a zależność liniowa zależy od odstępu między obserwacjami. W danych trzeba sprawdzić zasadność tego założenia.}
+
+\note{
+  \textbf{8. Słaba stacjonarność i autokorelacja \enspace (3:54--4:34)}\par
+  Przy słabej stacjonarności średnia jest stała, a kowariancja zależy tylko od tego, ile sesji dzieli dwie obserwacje. Ten odstęp oznaczam przez $k$. Dla $k=0$ dostaję wariancję. Dzieląc przez nią kowariancję, otrzymuję autokorelację. W danych porównam autokorelację samych zwrotów z autokorelacją ich wartości bezwzględnych. To pomaga sprawdzić, czy duże zmiany występują seriami.
+}
+\end{frame}
+
+\begin{frame}[t]{Spacer losowy i jego przyrosty}
+\begin{block}{Twierdzenie 2. Wariancja spaceru losowego (Random Walk) \odn{fpp}}
+Niech $X_0$ będzie stałe i $X_t=X_{t-1}+\varepsilon_t$ dla $t\ge1$.
+Jeśli $\varepsilon_t$ są niezależne i jednakowo rozłożone,
+$\mathbb E[\varepsilon_t]=0$ oraz $\operatorname{Var}(\varepsilon_t)=\sigma^2>0$, to
+\[
+\operatorname{Var}(X_t)=t\sigma^2,\qquad \Delta X_t=\varepsilon_t.
+\]
+\ozn{$X_t$ -- poziom procesu; $X_0$ -- wartość początkowa;
+$\varepsilon_t$ -- losowa innowacja; $\sigma^2$ -- jej wariancja;
+$\Delta X_t=X_t-X_{t-1}$ -- przyrost.}
+\end{block}
+\begin{dowod}
+$X_t=X_0+\sum_{j=1}^{t}\varepsilon_j$. Niezależność daje
+$\operatorname{Var}(X_t)=\sum_{j=1}^{t}\sigma^2=t\sigma^2$.
+Przyrosty mają średnią $0$, wariancję $\sigma^2$ i zerowe kowariancje dla różnych chwil.
+\end{dowod}
+\wniosek{6. Wybór analizowanej wielkości}{Poziom tego procesu jest niestacjonarny, a jego przyrosty są słabo stacjonarne.}
+
+\note{
+  \textbf{9. Twierdzenie 2. Spacer losowy i jego przyrosty \enspace (4:34--5:19)}\par
+  $X_t$ to poziom procesu, a epsilon to nowa losowa zmiana. Zaczynam od stałej wartości. Po $t$ krokach zebrało się $t$ niezależnych zmian o tej samej wariancji. [Wskaż $t\sigma^2$.] Ich wariancje się dodają, więc wariancja poziomu rośnie z czasem. Gdy od bieżącego poziomu odejmę poprzedni, zostaje tylko ostatnia zmiana. Jej średnia i wariancja są stałe, a zmiany z różnych chwil mają kowariancję równą zero.
+}
+\end{frame}
+
+\begin{frame}[t]{Wskaźnik siły względnej}
+\begin{block}{Definicja 5. Wskaźnik siły względnej (Relative Strength Index, RSI) \odn{wilder}\odn{aaii}}
+Dla $\Delta P_t=P_t-P_{t-1}$ przyjmujemy $U_t=\max(\Delta P_t,0)$ i $D_t=\max(-\Delta P_t,0)$.
+\[
+A_t=\frac{(n-1)A_{t-1}+U_t}{n},\quad
+B_t=\frac{(n-1)B_{t-1}+D_t}{n},\quad
+\mathrm{RSI}_t=100\frac{A_t}{A_t+B_t}.
+\]
+Wzór RSI stosujemy dla $A_t+B_t>0$. Wartości początkowe to średnie
+z pierwszych $n$ zmian, zwykle $n=14$.
+\ozn{$U_t,D_t$ -- wielkość wzrostu i spadku; $A_t,B_t$ -- ich wygładzone wartości;
+$n$ -- okres wygładzania; $P_t$ -- zamknięcie. Dla $A_t=B_t=0$ przyjmuję umownie RSI $=50$.}
+\end{block}
+\wniosek{7. Odczyt RSI}{Dla $A_t=30$ i $B_t=10$ mamy RSI $=75$. Wygładzone wzrosty stanowią wtedy $75\%$ łącznej wielkości wzrostów i spadków.}
+
+\note{
+  \textbf{10. RSI: wskaźnik siły względnej \enspace (5:19--6:01)}\par
+  RSI pokazuje, jak duże były ostatnie wzrosty w stosunku do spadków. Z każdej sesji biorę wielkość wzrostu albo wielkość spadku. Obie serie wygładzam osobno. $A_t$ opisuje wzrosty, a $B_t$ spadki. W przykładzie wzrosty mają wartość trzydzieści, spadki dziesięć. Trzydzieści z czterdziestu to trzy czwarte, więc wskaźnik wynosi siedemdziesiąt pięć.
+}
+\end{frame}
+
+\begin{frame}[t]{Wskaźnik impetu i względna stopa zmiany}
+\begin{block}{Definicja 6. Impet (Momentum) i stopa zmiany (Rate of Change) \odn{talib}}
+Dla dodatnich $P_t,P_{t-n}$ i całkowitego $n\ge1$ definiujemy
+\[
+\mathrm{MOM}_{t,n}=P_t-P_{t-n},\qquad
+\mathrm{ROC}_{t,n}=100\left(\frac{P_t}{P_{t-n}}-1\right).
+\]
+\ozn{$n$ -- liczba sesji wstecz; $P_t$ -- bieżące zamknięcie;
+$P_{t-n}$ -- zamknięcie sprzed $n$ sesji; MOM -- zmiana w punktach;
+ROC -- wartość w skali procentowej.}
+\end{block}
+\textbf{Przykład.} $P_{t-10}=20\,000$, $P_t=20\,400$ dają
+$\mathrm{MOM}_{t,10}=400$ pkt i $\mathrm{ROC}_{t,10}=2$, czyli $2\%$.
+\wniosek{8. Związek ze zwrotem logarytmicznym}{Ten sam ROC otrzymujemy ze wzoru
+$\displaystyle 100\left[\exp\!\left(\sum_{j=t-n+1}^{t}r_j\right)-1\right]$.}
+
+\note{
+  \textbf{11. Wskaźnik impetu: zmiana w ustalonym okresie \enspace (6:01--6:32)}\par
+  Porównuję bieżący poziom indeksu z poziomem sprzed dziesięciu sesji. W przykładzie zmiana wynosi czterysta punktów. Po podzieleniu przez poziom początkowy wychodzą dwa procent. Dolny wzór pokazuje, że tę samą względną zmianę mogę obliczyć z sumy zwrotów logarytmicznych.
+}
+\end{frame}
+
+\begin{frame}[t]{Zbieżność i rozbieżność średnich ruchomych}
+\begin{block}{Definicja 7. MACD (Moving Average Convergence Divergence) \odn{fidelitymacd}}
+Dla średniej wykładniczej (Exponential Moving Average, EMA)
+\[
+E_{n,t}(Z)=\alpha_n Z_t+(1-\alpha_n)E_{n,t-1}(Z),\quad \alpha_n=\frac{2}{n+1},
+\]
+standardowe parametry MACD dają
+\[
+\mathrm{MACD}_t=E_{12,t}(P)-E_{26,t}(P),\quad
+S_t=E_{9,t}(\mathrm{MACD}),\quad H_t=\mathrm{MACD}_t-S_t.
+\]
+\ozn{$Z_t$ -- wygładzana obserwacja; $n$ -- parametr okresu; $\alpha_n$ -- waga nowej obserwacji;
+$P_t$ -- zamknięcie; $S_t$ -- linia sygnału; $H_t$ -- histogram.
+Początek każdej EMA ustalam jako średnią z pierwszych $n$ dostępnych wartości.}
+\end{block}
+\wniosek{9. Interpretacja}{Dodatni MACD oznacza, że szybka EMA jest powyżej wolnej. Dla MACD $=80$ pkt i $S_t=60$ pkt histogram wynosi $20$ pkt.}
+
+\note{
+  \textbf{12. MACD: szybka i wolna średnia wykładnicza \enspace (6:32--7:12)}\par
+  Obliczam szybką średnią wykładniczą z dwunastu sesji i wolną z dwudziestu sześciu. Szybka mocniej reaguje na najnowsze dane. Od szybkiej odejmuję wolną i dostaję linię MACD. Następnie wygładzam tę linię średnią wykładniczą o parametrze dziewięciu okresów. To linia sygnału. Histogram to linia MACD minus linia sygnału. [Wskaż kolejno trzy wiersze.] Osiemdziesiąt minus sześćdziesiąt daje dwadzieścia punktów.
+}
+\end{frame}
+
+\begin{frame}[t]{Od szeregu do prognozy kierunku}
+\begin{block}{Określenie 1. Cechy i etykieta w przyjętym badaniu}
+Po zamknięciu sesji $t$ budujemy
+\[
+\mathbf x_t=(r_t,\ldots,r_{t-L+1},s_{t,L}),\qquad
+y_t=\ind{R_{t+1}>0},\qquad \widehat y_t=\ind{q_t\ge\tau},\quad q_t=f(\mathbf x_t).
+\]
+\ozn{$\mathbf x_t$ -- wektor cech; $L\ge2$ -- długość okna;
+$s_{t,L}$ -- odchylenie standardowe ostatnich $L$ zwrotów;
+$R_{t+1}$ -- zwrot prosty następnej sesji;
+$y_t$ -- etykieta rzeczywista; $q_t$ -- ocena modelu; $f$ -- model;
+$\tau$ -- próg; $\widehat y_t$ -- prognozowana klasa;
+$\mathbf1\{A\}$ -- $1$, gdy warunek $A$ zachodzi, i $0$ w przeciwnym razie.}
+\end{block}
+\wniosek{10. Informacja dostępna przy prognozie}{Cechy mogą obejmować również RSI, MOM i MACD. Wartość $y_t$ poznajemy po kolejnej sesji; $y_t=0$ obejmuje spadek i brak zmiany.}
+
+\note{
+  \textbf{13. Od szeregu do klasyfikacji kierunku \enspace (7:12--7:52)}\par
+  Po zamknięciu sesji $t$ mam cechy, czyli liczby opisujące dotychczasowe zachowanie indeksu. Mogę uwzględnić wcześniejsze zwroty, zmienność oraz pokazane wskaźniki. Etykieta $y_t$ mówi, co stało się w kolejnej sesji. Jeden oznacza wzrost, a zero spadek lub brak zmiany. Ocena modelu staje się prognozą wzrostu, gdy osiągnie ustalony próg.
+}
+\end{frame}
+
+\begin{frame}[t]{Walidacja chronologiczna}
+\begin{block}{Procedura 1. Walidacja krok po kroku (Walk-Forward Validation) \odn{fpp}}
+Po zamknięciu sesji $t$ uczymy model na znanych etykietach
+\[
+\mathcal D_t=\{(\mathbf x_i,y_i):i_0\le i\le t-1\},\qquad
+q_t=f_{\mathcal D_t}(\mathbf x_t),\quad \widehat y_t=\ind{q_t\ge\tau}.
+\]
+Następnie po sesji $t+1$ sprawdzamy prognozę i przesuwamy punkt oceny.
+\ozn{$\mathcal D_t$ -- zbiór uczący; $i_0$ -- początek treningu; $i$ -- indeks przykładu;
+$f_{\mathcal D_t}$ -- wyuczony model; $\mathbf x_t$ -- bieżące cechy; $q_t$ -- ocena;
+$\tau$ -- próg; $y_i=\mathbf1\{R_{i+1}>0\}$ -- etykieta.}
+\end{block}
+\wniosek{11. Warunek oceny}{Przy prognozowaniu używamy informacji znanej do chwili $t$. Hiperparametry i próg dobieramy chronologicznie przed końcowym testem.}
+
+\note{
+  \textbf{14. Walidacja krok po kroku \enspace (7:52--8:37)}\par
+  W chwili prognozowania uczę model na tych przykładach, których wyniki już znam. [Wskaż $t-1$.] Etykieta wiersza $t-1$ zależy od zwrotu w sesji $t$, która już się skończyła. Etykietę wiersza $t$ poznam dopiero po sesji $t+1$. Najpierw uczę model, potem prognozuję i czekam na wynik. Później przesuwam się o jedną sesję. Ustawienia modelu i próg ustalam przed końcowym testem.
+}
+\end{frame}
+
+\begin{frame}[t]{Las losowy}
+\begin{block}{Definicja 8. Las losowy (Random Forest) -- głosowanie \odn{breiman}}
+Dla drzew klasyfikacyjnych $h_b(\mathbf x)\in\{0,1\}$ określamy
+\[
+q_{\mathrm{RF}}(\mathbf x)=\frac1B\sum_{b=1}^{B}h_b(\mathbf x),\qquad
+\widehat y_{\mathrm{RF}}=\ind{q_{\mathrm{RF}}\ge\tau}.
+\]
+Drzewa uczymy na próbach losowanych ze zwracaniem (bootstrap).
+Przy każdym podziale losujemy podzbiór rozważanych cech.
+\ozn{$B\ge1$ -- liczba drzew; $b$ -- indeks drzewa; $\mathbf x$ -- cechy;
+$h_b$ -- głos drzewa; $q_{\mathrm{RF}}$ -- udział głosów za wzrostem;
+$\tau\in(0,1)$ -- próg decyzji.}
+\end{block}
+\wniosek{12. Agregacja prognoz}{Dla $70$ głosów za wzrostem na $100$ drzew ocena wynosi $0{,}70$. Przy progu $0{,}5$ prognozujemy wzrost.}
+
+\note{
+  \textbf{15. Las losowy: głosowanie drzew \enspace (8:37--9:15)}\par
+  Las losowy łączy wiele drzew. W wersji pokazanej na slajdzie każde drzewo głosuje za jedną klasą. Liczę, jaka część drzew zagłosowała za wzrostem. Drzewa dostają różne próby losowane ze zwracaniem, a przy podziale rozważają losowe podzbiory cech. Dzięki temu mogą podejmować różne decyzje dla tych samych danych.
+}
+\end{frame}
+
+\begin{frame}[t]{XGBoost i funkcja celu}
+\begin{block}{Definicja 9. Model addytywny XGBoost \odn{chen}}
+W kroku $m$ dodajemy drzewo $f_m$ do wyniku $F_{m-1}$
+\[
+F_m(\mathbf x)=F_{m-1}(\mathbf x)+\eta f_m(\mathbf x).
+\]
+Przed zmniejszeniem kroku przez $\eta$ dobór drzewa opiera się na celu
+\[
+\mathcal L_m=\sum_i\ell\!\left(y_i,F_{m-1}(\mathbf x_i)+f_m(\mathbf x_i)\right)
++\gamma J+\frac\lambda2\sum_{j=1}^{J}w_j^2,
+\quad \ell(y,z)=\ln(1+e^z)-yz.
+\]
+\ozn{$m$ -- krok uczenia; $i$ -- obserwacja; $y_i\in\{0,1\}$ -- etykieta;
+$\mathbf x_i$ -- cechy; $z$ -- wynik modelu; $\ell$ -- strata logistyczna;
+$J$ -- liczba liści; $w_j$ -- waga liścia $j$; $\gamma,\lambda\ge0$ -- parametry kar;
+$\eta\in(0,1]$ -- tempo uczenia.}
+\end{block}
+\wniosek{13. Uczenie modelu}{Nowe drzewo koryguje dotychczasowy wynik. Funkcja celu uwzględnia stratę oraz kary za liczbę liści i wielkość wag.}
+
+\note{
+  \textbf{16. XGBoost: model addytywny i funkcja celu \enspace (9:15--9:55)}\par
+  XGBoost buduje drzewa po kolei. Każde kolejne drzewo dodaje poprawkę do obecnego wyniku. Eta ustala, jak silna będzie ta poprawka. Funkcja sigmoidalna zamienia wynik na liczbę między zerem a jedynką. Przy wyborze drzewa biorę pod uwagę błąd oraz dwie kary: za liczbę liści i za wielkość przypisanych im poprawek.
+}
+\end{frame}
+
+\begin{frame}[t]{Przybliżenie Taylora w XGBoost}
+\begin{block}{Twierdzenie 3. Rozwinięcie straty logistycznej \odn{chen}}
+Dla ustalonego $y_i\in\{0,1\}$, skończonego $z_i$ i $d_i\to0$
+\[
+\begin{aligned}
+\ell(y_i,z_i+d_i)&=\ell(y_i,z_i)+g_i d_i+\tfrac12 h_i d_i^2+O(d_i^3),\\
+g_i&=p_i-y_i,\quad h_i=p_i(1-p_i),\quad p_i=\sigma(z_i).
+\end{aligned}
+\]
+\ozn{$\ell(y,z)=\ln(1+e^z)-yz$; $z_i=F_{m-1}(\mathbf x_i)$ -- dotychczasowy wynik;
+$d_i=f_m(\mathbf x_i)$ -- poprawka; $\sigma(z)=1/(1+e^{-z})$ -- sigmoida;
+$p_i$ -- ocena prawdopodobieństwa; $g_i,h_i$ -- pochodne po $z$;
+$O(d_i^3)$ -- reszta ograniczona przez stałą razy $|d_i|^3$ w pobliżu zera.}
+\end{block}
+\begin{dowod}
+Strata jest gładka; różniczkowanie daje $\ell'_z=\sigma(z)-y_i$ oraz
+$\ell''_{zz}=\sigma(z)(1-\sigma(z))$. Stosujemy wzór Taylora drugiego rzędu.
+\end{dowod}
+\wniosek{14. Znaczenie przybliżenia}{Pierwsza i druga pochodna pozwalają ocenić wpływ nowego drzewa na stratę. XGBoost pomija resztę w przybliżonym celu.}
+
+\note{
+  \textbf{17. Twierdzenie 3. Rozwinięcie Taylora \enspace (9:55--10:43)}\par
+  $z_i$ to obecny wynik dla obserwacji, a $d_i$ to poprawka nowego drzewa. Wzór Taylora pozwala przybliżyć, jak poprawka zmieni stratę. $g_i$ mówi, w którą stronę strata początkowo się zmienia, a $h_i$ opisuje jej krzywiznę. [Wskaż $g_i=p_i-y_i$.] Jeśli był wzrost, a model ocenił jego szansę nisko, różnica jest ujemna. Mała dodatnia poprawka wyniku obniży wtedy stratę.
+}
+\end{frame}
+
+\begin{frame}[t]{Optymalna waga liścia XGBoost}
+\begin{block}{Lemat 1. Minimum funkcji celu w ustalonym liściu \odn{chen}}
+Jeśli $H_j+\lambda>0$, funkcję $Q_j(w)=G_jw+\tfrac12(H_j+\lambda)w^2$
+minimalizuje jednoznacznie
+\[
+w_j^*=-\frac{G_j}{H_j+\lambda},\qquad
+G_j=\sum_{i\in I_j}g_i,\quad H_j=\sum_{i\in I_j}h_i.
+\]
+\ozn{$j$ -- liść; $I_j$ -- indeksy obserwacji w liściu; $g_i,h_i$ -- pochodne straty;
+$G_j,H_j$ -- ich sumy; $w$ -- waga liścia; $w_j^*$ -- waga optymalna;
+$\lambda\ge0$ -- parametr regularyzacji; $Q_j$ -- przybliżony cel dla liścia.}
+\end{block}
+\begin{dowod}
+$Q_j'(w)=G_j+(H_j+\lambda)w=0$ daje podaną wagę.
+Ponieważ $Q_j''(w)=H_j+\lambda>0$, jest to jedyne minimum.
+\end{dowod}
+\wniosek{15. Rola regularyzacji}{Przy ustalonym liściu i tych samych $G_j,H_j$ większa $\lambda$ zmniejsza $|w_j^*|$, gdy $G_j\ne0$. Dla $G_j=0$ waga wynosi $0$.}
+
+\note{
+  \textbf{18. Lemat 1. Optymalna waga liścia XGBoost \enspace (10:43--11:47)}\par
+  Ustalam jeden liść, oznaczony literą $j$. Każda obserwacja w tym liściu dostaje tę samą poprawkę $w$. Sumuję więc pierwsze pochodne w $G_j$, a drugie w $H_j$. Po uwzględnieniu kary z parametrem lambda dostaję funkcję kwadratową. [Pokaż pierwszą pochodną.] Przyrównuję ją do zera i rozwiązuję równanie względem $w$. Wynik to minus $G_j$ podzielone przez sumę $H_j$ i lambdy. [Wskaż warunek $H_j+\lambda>0$.] Druga pochodna jest dodatnia, więc dla tego ustalonego liścia znaleziony punkt jest jedynym minimum.
+}
+\end{frame}
+
+\begin{frame}[t]{Miary jakości prognozy kierunku}
+\begin{block}{Definicja 10. Trafność, precyzja, czułość i miara $F_1$ \odn{sklearn}}
+\[
+\text{Trafność}=\frac{TP+TN}{N},\quad
+\text{Precyzja}=\frac{TP}{TP+FP},\quad
+\text{Czułość}=\frac{TP}{TP+FN},\quad
+F_1=\frac{2TP}{2TP+FP+FN}.
+\]
+\ozn{Trafność (Accuracy); precyzja (Precision); czułość (Recall);
+$TP,TN$ -- trafne klasyfikacje wzrostu i pozostałych sesji;
+$FP$ -- fałszywe prognozy wzrostu; $FN$ -- pominięte wzrosty;
+$N$ -- liczba prognoz. Wymagamy dodatnich mianowników.}
+\end{block}
+\begin{block}{Definicja 11. Pole pod krzywą ROC (Area Under the Curve, AUC) \odn{hanley}}
+\vspace{-2mm}
+\[
+\mathrm{AUC}=\mathbb P(S^+>S^-)+\tfrac12\mathbb P(S^+=S^-).
+\]
+\ozn{$S^+,S^-$ -- niezależnie losowane oceny odpowiednio z klasy wzrostowej i pozostałej; $\mathbb P$ -- prawdopodobieństwo.}
+\end{block}
+\wniosek{16. Dwa aspekty oceny}{Miary klasyfikacji oceniają decyzje przy progu, a AUC ocenia porządkowanie ocen.}
+
+\note{
+  \textbf{19. Jak ocenić prognozę kierunku? \enspace (11:47--12:25)}\par
+  Ogólna trafność to odsetek poprawnych prognoz. Precyzja mówi, jaka część zapowiedzianych wzrostów się sprawdziła. Czułość mówi, jaką część rzeczywistych wzrostów wykrył model. Miara $F_1$ łączy precyzję i czułość. Pole pod krzywą ROC mówi, jak dobrze model porządkuje sesje wzrostowe względem pozostałych. Remis liczę jako pół punktu.
+}
+\end{frame}
+
+\begin{frame}[t]{Sygnał, wykonanie i koszty}
+\begin{block}{Założenie 1. Uproszczony test historyczny (Backtest)}
+Po zamknięciu sesji $t$ ustalamy $a_t=\ind{q_t\ge\tau}$.
+Pozycja obowiązuje od otwarcia $t+1$ do otwarcia $t+2$
+\[
+R_t^{\mathrm{exec}}=\frac{O_{t+2}}{O_{t+1}}-1,\qquad
+u_t=a_tR_t^{\mathrm{exec}}-c|a_t-a_{t-1}|.
+\]
+Zakładamy $O_t>0$, $a_0=0$, $0\le c<1$, zwrot gotówki $0$ oraz $1+u_t>0$.
+\ozn{$q_t$ -- ocena modelu; $\tau$ -- próg; $a_t\in\{0,1\}$ -- gotówka lub pozycja;
+$O_t$ -- poziom otwarcia; $R_t^{\mathrm{exec}}$ -- zwrot w okresie utrzymywania pozycji;
+$u_t$ -- zwrot po kosztach; $c$ -- koszt zmiany pozycji jako ułamek kapitału.}
+\end{block}
+\wniosek{17. Moment realizacji}{Decyzję realizujemy na kolejnym otwarciu. Koszt pojawia się przy zmianie pozycji. Prognozę i wynik transakcji oceniamy według wskazanych okresów.}
+
+\note{
+  \textbf{20. Sygnał, wykonanie i koszt zmiany pozycji \enspace (12:25--13:21)}\par
+  Po zamknięciu sesji $t$ podejmuję decyzję: jeden oznacza pozycję, a zero gotówkę. [Wskaż kolejne otwarcia.] W tym przykładzie wykonuję decyzję na otwarciu sesji $t+1$ i mierzę zwrot do otwarcia $t+2$. Prognoza opisuje zmianę między zamknięciami, a zwrot strategii liczę za czas, w którym faktycznie mogę utrzymywać pozycję. Gdy wchodzę na rynek lub przechodzę do gotówki, odejmuję koszt. Przy utrzymaniu tej samej pozycji koszt zmiany wynosi zero.
+}
+\end{frame}
+
+\begin{frame}[t]{Kapitał, obsunięcie i wskaźnik Sharpe'a}
+\begin{block}{Definicja 12. Kapitał i maksymalne obsunięcie (Maximum Drawdown)}
+Dla $V_0>0$ i $1+u_t>0$ określamy
+\[
+V_t=V_{t-1}(1+u_t),\quad M_t=\max_{0\le j\le t}V_j,\quad
+\mathrm{MDD}=\max_{0\le t\le N}\left(1-\frac{V_t}{M_t}\right).
+\]
+\ozn{$V_t$ -- kapitał; $u_t$ -- zwrot netto; $M_t$ -- dotychczasowy szczyt;
+$N$ -- liczba okresów; MDD -- maksymalne obsunięcie.}
+\end{block}
+\begin{block}{Definicja 13. Wskaźnik Sharpe'a (Sharpe Ratio) \odn{sharpe}}
+\(\displaystyle\widehat S=\frac{\bar d}{s_d},\qquad d_t=u_t-r_{f,t},\quad s_d>0.\)
+\ozn{$r_{f,t}$ -- stopa wolna od ryzyka; $d_t$ -- nadwyżka zwrotu;
+$\bar d,s_d$ -- jej średnia i odchylenie z próby. Miara dla jednego okresu.}
+\end{block}
+\wniosek{18. Ocena strategii}{Porównujemy zwrot, obsunięcie i wskaźnik Sharpe'a dla tej samej częstotliwości danych.}
+
+\note{
+  \textbf{21. Kapitał, maksymalne obsunięcie i wskaźnik Sharpe'a \enspace (13:21--14:05)}\par
+  Kapitał mnożę przez jeden plus zwrot po kosztach. Maksymalne obsunięcie pokazuje największy spadek od wcześniejszego szczytu kapitału. Wskaźnik Sharpe'a porównuje średnią nadwyżkę zwrotu nad stopą wolną od ryzyka ze zmiennością tej nadwyżki. Te wyniki porównuję ze strategią kupna i utrzymania w tym samym okresie, dla tego samego instrumentu i przy porównywalnych kosztach.
+}
+\end{frame}
+
+\begin{frame}[t]{Trafność prognozy a wynik strategii}
+\begin{block}{Stwierdzenie 1. Trafność nie wyznacza zwrotu strategii}
+Dwie reguły o tej samej trafności mogą dać różne zwroty strategii.
+Rozważmy zwroty $+1\%,+1\%,-10\%$ oraz etykiety $(1,1,0)$.
+Przyjmujemy pozycję dla prognozy $1$, gotówkę dla $0$ i koszty $0$.
+\ozn{Prognozy i transakcje dotyczą tych samych trzech okresów; $1$ -- wzrost, $0$ -- pozostałe zmiany. Jest to przykład rachunkowy.}
+\end{block}
+\begin{dowod}
+\begin{center}
+\begin{tabular}{lcc}
+\toprule Prognozy & Trafność & Zwrot strategii\\\midrule
+$(1,1,1)$ & $2/3$ & $1{,}01^2\cdot0{,}90-1=-8{,}191\%$\\
+$(0,1,0)$ & $2/3$ & $1{,}01-1=1\%$\\\bottomrule
+\end{tabular}
+\end{center}
+\end{dowod}
+\wniosek{19. Wniosek do pracy}{Obok trafności trzeba ocenić wielkość zwrotów, zajęte pozycje, koszty i ryzyko strategii.}
+\hyperlink{pytania-koncowe}{\beamergotobutton{Przejdź do pytań}}
+
+\note{
+  \textbf{22. Wniosek: trafność i wynik kapitału \enspace (14:05--15:00)}\par
+  W przykładzie są dwa małe wzrosty i jeden duży spadek. Obie reguły trafiają dwa razy na trzy. Pierwsza jest na rynku podczas dużego spadku i traci około osiem przecinek dwa procent. Druga bierze udział w jednym wzroście i omija spadek, więc zyskuje jeden procent. [Wskaż oba wyniki w tabeli.] Dlatego sprawdzam zarówno liczbę poprawnych prognoz, jak i to, co te prognozy oznaczają dla kapitału.
+}
+\end{frame}
+
+% Materiał dodatkowy do dyskusji
+\begin{frame}[t,label=poczatek-dodatku]{Przybliżenie zwrotu logarytmicznego}
+\begin{block}{Twierdzenie 4. Przybliżenie i nierówność dla logarytmu}
+Dla $R\to0$ oraz, w drugiej zależności, dla każdego $R>-1$
+\[
+\ln(1+R)=R-\frac{R^2}{2}+O(R^3),\qquad \ln(1+R)\le R.
+\]
+\ozn{$R$ -- zwrot prosty; $\ln(1+R)$ -- zwrot logarytmiczny;
+$O(R^3)$ -- reszta ograniczona przez stałą razy $|R|^3$ w pobliżu zera.}
+\end{block}
+\begin{dowod}
+Pierwsza zależność wynika ze wzoru Taylora.
+Dla $g(R)=R-\ln(1+R)$ mamy $g'(R)=R/(1+R)$.
+Funkcja maleje na $(-1,0)$ i rośnie na $(0,\infty)$, więc jej minimum to $g(0)=0$.
+\end{dowod}
+\wniosek{20. Małe zmiany}{Dla małych zwrotów $r\approx R$. Różnica $R-r$ jest w pierwszym przybliżeniu równa $R^2/2$.}
+
+\note{
+  \textbf{Dodatek 1. Kiedy można przyjąć \(r_t\approx R_t\)?}\par
+    Dla małych zmian różnica rośnie w przybliżeniu jak kwadrat prostej stopy zwrotu. Nierówność obowiązuje także dla dużych zmian. Pochodna funkcji różnicy ma znak ujemny przed zerem i dodatni po zerze. Minimum wynosi zero, co daje nierówność dla całej dziedziny.
+}
+\end{frame}
+
+\begin{frame}[t]{Średnia, zmienność i kształt rozkładu}
+\begin{block}{Definicja 14. Charakterystyki empiryczne zwrotów \odn{cont}}
+Dla $n>1$ obserwacji $r_1,\ldots,r_n$ definiujemy
+\[
+\bar r=\frac1n\sum_{t=1}^{n}r_t,\quad
+s_r=\sqrt{\frac1{n-1}\sum_{t=1}^{n}(r_t-\bar r)^2},\quad
+m_j=\frac1n\sum_{t=1}^{n}(r_t-\bar r)^j.
+\]
+Dla $m_2>0$ skośność wynosi $m_3/m_2^{3/2}$, a nadmiar kurtozy $m_4/m_2^2-3$.
+\ozn{$n$ -- liczba obserwacji; $t$ -- indeks czasu; $\bar r$ -- średnia;
+$s_r$ -- odchylenie standardowe z próby; $m_j$ -- empiryczny moment centralny rzędu $j$.}
+\end{block}
+\wniosek{21. Opis danych}{Średnia i odchylenie opisują poziom i rozrzut zwrotów. Skośność i kurtoza uzupełniają opis kształtu ich rozkładu.}
+
+\note{
+  \textbf{Dodatek 2. Średnia, zmienność i kształt rozkładu}\par
+    Średnia opisuje przeciętną zmianę w próbie, a odchylenie standardowe opisuje jej rozrzut w tych samych jednostkach co stopa zwrotu. Skośność informuje o asymetrii rozkładu. Nadmiar kurtozy odnosi czwarty moment standaryzowany do wartości trzy dla rozkładu normalnego. Duże obserwacje mają w tym wzorze wysoką wagę.
+}
+\end{frame}
+
+\begin{frame}[t]{Zależność wielkości kolejnych zmian}
+\begin{block}{Obserwacja 1. Skupianie się zmienności (Volatility Clustering) \odn{cont}}
+W finansowych szeregach zwrotów duże zmiany często występują seriami.
+Możliwa jest mała autokorelacja zwrotów przy wyraźniejszej autokorelacji ich modułów
+\[
+\widehat\rho_r(k)\qquad\text{oraz}\qquad \widehat\rho_{|r|}(k).
+\]
+\ozn{$r_t$ -- zwrot; $|r_t|$ -- wielkość zmiany; $k$ -- opóźnienie;
+$\widehat\rho_r,\widehat\rho_{|r|}$ -- empiryczne autokorelacje odpowiednich szeregów.}
+\end{block}
+\wniosek{22. Sprawdzenie dla NASDAQ-100}{W badaniu porównamy obie autokorelacje. Regularność opisana w literaturze wymaga sprawdzenia na analizowanych danych.}
+
+\note{
+  \textbf{Dodatek 3. Co sprawdzić w danych NASDAQ-100?}\par
+    Cont opisuje regularności obserwowane na rynkach finansowych. Jedną z nich jest skupianie się zmienności. Po dniu z dużą zmianą częściej pojawiają się kolejne duże zmiany, przy czym znak może być inny. W badaniu NASDAQ-100 sprawdziłbym osobno autokorelację zwrotu i jego modułu.
+}
+\end{frame}
+
+\begin{frame}[t]{Rozszerzony test Dickeya--Fullera}
+\begin{block}{Określenie 2. Test ADF (Augmented Dickey--Fuller) \odn{df}\odn{sd}}
+Dla specyfikacji ze stałą i bez trendu rozważamy regresję
+\[
+\Delta X_t=\alpha+\delta X_{t-1}+\sum_{j=1}^{p}\phi_j\Delta X_{t-j}+e_t,
+\qquad H_0:\delta=0.
+\]
+Hipoteza $H_0$ oznacza pierwiastek jednostkowy. Alternatywą $H_1$ jest
+stacjonarność szeregu wokół stałej średniej przy stabilności modelu.
+\ozn{$X_t$ -- badany szereg; $\Delta X_t=X_t-X_{t-1}$; $\alpha$ -- stała;
+$\delta,\phi_j$ -- współczynniki; $p$ -- liczba opóźnionych różnic; $e_t$ -- błąd;
+$H_0,H_1$ -- hipoteza zerowa i alternatywna.}
+\end{block}
+\wniosek{23. Interpretacja testu}{Stosujemy wartości krytyczne ADF właściwe dla wybranej specyfikacji. Brak odrzucenia $H_0$ pozostawia kwestię stacjonarności otwartą.}
+
+\note{
+  \textbf{Dodatek 4. Test ADF: hipoteza o pierwiastku jednostkowym}\par
+    W prostym AR jeden współczynnik przy opóźnionym poziomie wynosi jeden pod hipotezą zerową. Po odjęciu poprzedniego poziomu daje to delta równe zero. W rozszerzonym teście dodaję opóźnione różnice. Statystykę ocenia się według wartości krytycznych właściwych dla testu i wybranej specyfikacji.
+}
+\end{frame}
+
+\begin{frame}[t]{Drzewo klasyfikacyjne i indeks Giniego}
+\begin{block}{Definicja 15. Niejednorodność węzła \odn{cart}}
+Dla binarnych klas o udziałach $p_0(A),p_1(A)$ w węźle $A$
+\[
+G(A)=1-\sum_{c=0}^{1}p_c(A)^2=2p_1(A)(1-p_1(A)).
+\]
+Przy podziale na niepuste $A_L,A_R$ zmniejszenie niejednorodności wynosi
+\[
+\Delta G=G(A)-\frac{|A_L|}{|A|}G(A_L)-\frac{|A_R|}{|A|}G(A_R).
+\]
+\ozn{$p_c(A)$ -- udział klasy $c$; $A_L,A_R$ -- lewy i prawy węzeł potomny;
+$|A|$ -- liczba obserwacji; $G$ -- indeks Giniego; $\Delta G$ -- poprawa po podziale.}
+\end{block}
+\wniosek{24. Wybór podziału}{Drzewo może wybierać podział o największej $\Delta G$. Indeks wynosi $0$ dla jednej klasy i $1/2$ przy równych udziałach obu klas.}
+
+\note{
+  \textbf{Dodatek 5. Drzewo klasyfikacyjne i indeks Giniego}\par
+    Indeks Giniego rośnie, gdy w jednym węźle mieszają się klasy. Dla udziału wzrostów równego połowie osiąga maksimum. Przy podziale porównuję niejednorodność przed rozgałęzieniem z ważoną średnią po rozgałęzieniu. Wagi to udziały obserwacji, które trafiły do lewego i prawego węzła.
+}
+\end{frame}
+
+\begin{frame}[t]{Wariancja średniej z ocen drzew}
+\begin{block}{Lemat 2. Uśrednianie skorelowanych ocen \odn{breiman}}
+Niech $B\ge2$, $\operatorname{Var}(Z_b)=v>0$ i
+$\operatorname{Corr}(Z_b,Z_c)=\rho$ dla wszystkich $b\ne c$. Wówczas
+\[
+\operatorname{Var}\!\left(\frac1B\sum_{b=1}^{B}Z_b\right)
+=v\left(\rho+\frac{1-\rho}{B}\right).
+\]
+\ozn{$B$ -- liczba ocen; $Z_b$ -- ocena drzewa $b$; $v$ -- wspólna wariancja;
+$\rho$ -- wspólna korelacja par ocen; $\operatorname{Var},\operatorname{Corr}$ -- wariancja i korelacja.}
+\end{block}
+\begin{dowod}
+Wariancja sumy ma $B$ składników $v$ oraz $B(B-1)$ składników kowariancji $\rho v$.
+Po podzieleniu przez $B^2$ dostajemy $(Bv+B(B-1)\rho v)/B^2$ i podany wzór.
+\end{dowod}
+\wniosek{25. Znaczenie zależności}{Przy $\rho=0$ wariancja średniej wynosi $v/B$. Przy stałym dodatnim $\rho$ i rosnącym $B$ dąży do $v\rho$.}
+
+\note{
+  \textbf{Dodatek 6. Lemat 2. Wariancja średniej z drzew}\par
+    Jeśli wszystkie drzewa mają tę samą wariancję i wspólną korelację parami, możemy policzyć wariancję ich średniej. W liczniku mamy B składników z przekątnej i B razy B minus jeden składników spoza przekątnej. Przy zerowej korelacji wariancja maleje jak jeden przez B. Przy dodatniej korelacji pozostaje składnik wspólny. To modelowy rachunek dla średniej ocen.
+}
+\end{frame}
+
+\begin{frame}[t,label=pytania-koncowe]{Dziękuję za uwagę}
+\begin{block}{Pytania do dyskusji}
+\begin{enumerate}
+\item Dlaczego w chwili $t$ ostatnia znana etykieta ma indeks $t-1$?
+\item Jak parametr $\lambda$ wpływa na optymalną wagę liścia XGBoost?
+\item Jak dwie strategie o takiej samej trafności mogą uzyskać różne stopy zwrotu?
+\end{enumerate}
+\end{block}
+\medskip
+\hyperlink{poczatek-dodatku}{\beamergotobutton{Otwórz dodatek}}
+
+\note{
+  \textbf{Odpowiedzi do dyskusji}\par
+  \textbf{1.} Po zamknięciu sesji $t$ znam zwrot $R_t$. Dzięki temu mogę obliczyć $y_{t-1}$, bo ta etykieta opisuje właśnie sesję $t$. Do obliczenia $y_t$ potrzebuję zwrotu $R_{t+1}$, który poznam po zamknięciu następnej sesji.\par\medskip
+  \textbf{2.} Przy ustalonym liściu oraz tych samych $G_j$ i $H_j$ większa lambda zwiększa mianownik wzoru $w_j^*=-G_j/(H_j+\lambda)$. Jeśli $G_j\ne0$, wartość bezwzględna wagi maleje. Jeśli $G_j=0$, waga pozostaje równa zero.\par\medskip
+  \textbf{3.} Trafność liczy poprawne prognozy. Wynik strategii zależy również od wielkości zwrotów, zajętych pozycji i kosztów. W przykładzie obie reguły mają trafność $2/3$. Pierwsza uczestniczy w dużym spadku i traci $8{,}191\%$, a druga go omija i zyskuje $1\%$ przy zerowych kosztach.
+}
+\end{frame}
+
+% Bibliografia zbiorcza na końcu prezentacji.
+\begin{frame}[t]{Bibliografia I}
+\footnotesize
+\setbeamertemplate{bibliography item}[text]
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0.5ex}
+\bibitem[1]{zbiorcza-cont}
+\zrodlo{cont}
+\bibitem[2]{zbiorcza-breiman}
+\zrodlo{breiman}
+\bibitem[3]{zbiorcza-chen}
+\zrodlo{chen}
+\bibitem[4]{zbiorcza-fpp}
+\zrodlo{fpp}
+\bibitem[5]{zbiorcza-df}
+\zrodlo{df}
+\bibitem[6]{zbiorcza-sd}
+\zrodlo{sd}
+\bibitem[7]{zbiorcza-cart}
+\zrodlo{cart}
+\end{thebibliography}
+
+\note{
+  \textbf{Bibliografia I}\par
+  Zbiorczy wykaz źródeł wykorzystanych w prezentacji.
+  Numery odpowiadają odsyłaczom przy definicjach, twierdzeniach i wzorach.
+}
+\end{frame}
+
+% Bibliografia zbiorcza na końcu prezentacji.
+\begin{frame}[t]{Bibliografia II}
+\footnotesize
+\setbeamertemplate{bibliography item}[text]
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0.5ex}
+\bibitem[8]{zbiorcza-hanley}
+\zrodlo{hanley}
+\bibitem[9]{zbiorcza-sharpe}
+\zrodlo{sharpe}
+\bibitem[10]{zbiorcza-wilder}
+\zrodlo{wilder}
+\bibitem[11]{zbiorcza-aaii}
+\zrodlo{aaii}
+\bibitem[12]{zbiorcza-talib}
+\zrodlo{talib}
+\bibitem[13]{zbiorcza-fidelitymacd}
+\zrodlo{fidelitymacd}
+\bibitem[14]{zbiorcza-sklearn}
+\zrodlo{sklearn}
+\end{thebibliography}
+
+\note{
+  \textbf{Bibliografia II}\par
+  Zbiorczy wykaz źródeł wykorzystanych w prezentacji.
+  Numery odpowiadają odsyłaczom przy definicjach, twierdzeniach i wzorach.
+}
+\end{frame}
+
+\end{document}

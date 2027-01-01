@@ -1,0 +1,730 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{\fill}
+{\Large\bfseries Temat pracy\par}
+\vspace{1.5cm}
+{\LARGE Analiza efektywności algorytmów uczenia maszynowego w prognozowaniu szeregów czasowych na przykładzie strategii inwestycyjnej dla indeksu NASDAQ-100\par}
+\vspace*{\fill}
+\end{titlepage}
+
+\chapter{Wstęp}
+Od lat współczesne rynki finansowe, a w szczególności te związane z przemysłem technologicznym charakteryzują się niezwykle wysoką dynamiką zmian cen oraz ogromnym wolumenem danych. Obecnie możemy zauważyć, że tradycyjne metody analizy technicznej przestają mieć, aż tak duże znaczenie i korzyści majątkowe. Jesteśmy światkami gdzie, góre biorą zaawansowane algorytmy. Rodzi się pytanie, czy na pewno dzięki algorytmom można przewidzieć kierunek kolejnych świec japońskich na wykresach. Czy nasze algorytmy to tylko złudzenie czy pomoc w podejmowaniu ciężkich decyzji? Do przygotowania odpowiedzi na te pytania skorzystam z dwóch dość znaczących modeli uczenia maszynowego Lasu losowego ( Random Forest ) i XGBoost (obecnie jeden z najpotężniejszych algorytmów dla danych tabelarycznych, wykorzystujący gradient boosting, co pomaga na bardzo precyzyjne dopasowanie trendów). 
+
+\chapter{Matematyczne i statystyczne podstawy analizy szeregów czasowych}
+\section{Szeregi czasowe i procesy stochastyczne}
+Procesy stochastyczne to rodzina zmiennych losowych zmiennych w czasie, natomiast szeregi czasowe to zbiór obserwacji indeksowtanych czasem, gdzie miały miejsca pewne zdarzenia.
+
+
+
+
+%Co to jest szereg czasowy?
+%Czym różni się szereg czasowy od zwykłego zbioru obserwacji?
+%Dlaczego kolejność obserwacji ma znaczenie?
+%Co to jest proces stochastyczny?
+%Czym różni się proces stochastyczny od jego pojedynczej realizacji?
+%Jak można matematycznie zapisać proces cen instrumentu finansowego?
+%Co oznacza indeks czasu t?
+%Czy cena NASDAQ-100 jest zmienną losową czy obserwowaną realizacją procesu?
+
+
+
+
+\section{Stopy zwrotu i ich własności statystyczne}
+Jedną z wielkości, które wykorzystują analitycy w analizie finansowej szeregów czasowych jest stopa zwrotu. Analiza w czystej postaci cen instrumentów finansowych może być uciążliwa podczas porównywania zmian zachodzących w różnych okresach. Z takiego powodu wykorzystujemy stopy zwrotu, które opisują nam dokładnie względną zmianę cen do jej wartości początkowej którą wybierzemy.
+%AI
+%Jedną z podstawowych wielkości wykorzystywanych w analizie finansowych szeregów czasowych jest stopa zwrotu. Bezpośrednia analiza poziomu ceny instrumentu finansowego może być problematyczna, ponieważ szeregi cenowe często wykazują trend oraz zmieniają swój poziom w czasie. Z tego względu w badaniach finansowych często analizuje się względne zmiany cen, które umożliwiają porównywanie zachowania instrumentu w różnych okresach.
+
+Niech $P_t$ oznacza cenę naszego instrumentu finansowego w konkretnej chwili $t$, natomiast $P_{t-1}$ jego cenę w okresie poprzednim. Prostą stopę zwrotu można zdefiniować jako:
+
+\begin{equation}
+R_t = \frac{P_t - P_{t-1}}{P_{t-1}}.
+\end{equation}
+
+Równoważnie można ją przedstawić w innej postaci:
+
+\begin{equation}
+R_t = \frac{P_t}{P_{t-1}} - 1.
+\end{equation}
+
+Wartość $R_t > 0$ oznacza wzrost ceny instrumentu, natomiast $R_t < 0$ odpowiada jej spadkowi. Przykładowo, jeżeli wartość indeksu wzrosła z $20000$ do $20200$ punktów, to jego prosta stopa zwrotu wynosi:
+
+\begin{equation}
+R_t = \frac{20200 - 20000}{20000} = 0{,}01,
+\end{equation}
+
+czyli $1\%$.
+
+Oprócz prostych stóp zwrotu w analizie finansowej często stosuje się również logarytmiczne stopy zwrotu. Definiuje się je jako:
+
+\begin{equation}
+r_t = \ln\left(\frac{P_t}{P_{t-1}}\right).
+\end{equation}
+Gdzie $r_t$ to logarytmiczna stopa zwrotu w chwili t.
+
+
+Korzystając z definicji prostej stopy zwrotu, zależność tę można również zapisać jako:
+
+\begin{equation}
+r_t = \ln(1 + R_t).
+\end{equation}
+
+
+Dla niewielkich zmian cen prosta i logarytmiczna stopa zwrotu przyjmują wartości bardzo zbliżone do siebie. Wynika to z rozwinięcia funkcji $\ln(1+x)$ w szereg Taylora w otoczeniu punktu $x=0$:
+
+\begin{equation}
+\ln(1+x)
+=
+x - \frac{x^2}{2} + \frac{x^3}{3} - \frac{x^4}{4} + \ldots
+\end{equation}
+
+Jeżeli wartość $x$ jest bliska zeru, składniki wyższych rzędów mają niewielki wpływ na wartość funkcji, dzięki czemu można zastosować przybliżenie
+
+\begin{equation}
+\ln(1+x) \approx x.
+\end{equation}
+
+W konsekwencji, dla niewielkich dziennych zmian cen zachodzi przybliżona zależność
+
+\begin{equation}
+r_t \approx R_t.
+\end{equation}
+
+Istotną własnością logarytmicznych stóp zwrotu jest ich addytywność w czasie. Rozważając $T$ kolejnych okresów, otrzymuje się
+
+\begin{equation}
+\sum_{t=1}^{T} r_t
+=
+\sum_{t=1}^{T}
+\ln\left(\frac{P_t}{P_{t-1}}\right).
+\end{equation}
+
+Korzystając z własności logarytmu, powyższe wyrażenie można zapisać jako
+
+\begin{equation}
+\sum_{t=1}^{T} r_t
+=
+\ln
+\left(
+\prod_{t=1}^{T}
+\frac{P_t}{P_{t-1}}
+\right).
+\end{equation}
+
+Iloczyn znajdujący się wewnątrz logarytmu ulega redukcji:
+
+\begin{equation}
+\prod_{t=1}^{T}
+\frac{P_t}{P_{t-1}}
+=
+\frac{P_T}{P_0},
+\end{equation}
+
+a zatem
+
+\begin{equation}
+\sum_{t=1}^{T} r_t
+=
+\ln\left(\frac{P_T}{P_0}\right).
+\end{equation}
+
+Własność ta upraszcza analizę stóp zwrotu dla wielu następujących po sobie okresów i stanowi jedną z przyczyn częstego stosowania logarytmicznych stóp zwrotu w modelowaniu finansowym.
+
+W przypadku prostych stóp zwrotu agregacja w czasie ma charakter multiplikatywny. Jeżeli $R_1, R_2, \ldots, R_T$ oznaczają kolejne stopy zwrotu, to łączna stopa zwrotu wynosi
+
+\begin{equation}
+R_{0,T}
+=
+\prod_{t=1}^{T}(1+R_t)-1.
+\end{equation}
+
+Zależność ta będzie miała znaczenie w dalszej części pracy podczas konstruowania krzywej kapitału oraz przeprowadzania symulacji historycznej strategii inwestycyjnej.
+
+\subsection{Podstawowe charakterystyki statystyczne stóp zwrotu}
+
+Nasze stopy zwrotu można opisywać za pomocą procesu losowego. W tym celu korzystamy z postawowych miar statystycznych, takich jak wartości oczekwiane, wariancje, odchylenia standardowe, skośność oraz kurtoza.  
+
+%Szereg stóp zwrotu można traktować jako realizację procesu losowego. W celu jego opisu wykorzystuje się podstawowe miary statystyczne, takie jak wartość oczekiwana, wariancja, odchylenie standardowe, skośność oraz kurtoza.
+
+Dla zmiennej losowej $R$ jej wartość oczekiwaną definiuje się jako
+
+\begin{equation}
+\mu = \mathbb{E}[R].
+\end{equation}
+
+W przypadku skończonej próby składającej się z $n$ zaobserwowanych stóp zwrotu $r_1, r_2, \ldots, r_n$ estymatorem wartości oczekiwanej jest średnia arytmetyczna:
+
+\begin{equation}
+\bar{r}
+=
+\frac{1}{n}
+\sum_{t=1}^{n} r_t.
+\end{equation}
+
+Średnia stopa zwrotu opisuje przeciętną zmianę wartości instrumentu w analizowanym okresie. Sama jej wartość nie jest jednak wystarczająca do oceny zachowania instrumentu, ponieważ nie uwzględnia wielkości wahań pomiędzy kolejnymi obserwacjami.
+
+Miara rozproszenia obserwacji wokół wartości oczekiwanej jest określana za pomocą wariancji:
+
+\begin{equation}
+\operatorname{Var}(R)
+=
+\mathbb{E}\left[(R-\mu)^2\right].
+\end{equation}
+
+Dla próby wariancję można estymować jako:
+
+\begin{equation}
+s^2
+=
+\frac{1}{n-1}
+\sum_{t=1}^{n}
+(r_t-\bar{r})^2.
+\end{equation}
+
+Pierwiastek z wariancji określany jest jako odchylenie standardowe:
+
+\begin{equation}
+s = \sqrt{s^2}.
+\end{equation}
+%AI
+%W analizie finansowej odchylenie standardowe stóp zwrotu jest powszechnie wykorzystywane jako jedna z podstawowych miar zmienności. Wyższa wartość odchylenia standardowego oznacza większe rozproszenie obserwowanych stóp zwrotu wokół ich średniej, a tym samym większą zmienność instrumentu.
+W analize finansowej odchylenie standardowe otrzymanych stóp zwrotu jest powszechnie wykorzystywane jako jedna z podstawowych miar zmienności. Wyższa wartość odchylenia standardowego oznacza większe rozproszenie obserwowanych stóp zwrotu wokół ich średnich, co oznacza że mamy większą zmienność cenową instrumentu.
+
+
+W przypadku danych dziennych ( z których będziemy korzystać ) zmienność może zostać przeskalowana do wartości rocznej. Przy założeniu około $252$ sesji giełdowych w roku annualizowane odchylenie standardowe można zapisać jako:
+
+\begin{equation}
+\sigma_{\mathrm{ann}}
+=
+\sigma_{\mathrm{daily}} \sqrt{252}.
+\end{equation}
+
+Zależność ta opiera się na założeniu odpowiednich własności procesu stóp zwrotu i będzie wykorzystywana później przy obliczaniu wybranych miar efektywności strategii inwestycyjnej.
+
+\subsection{Skośność rozkładu}
+
+Kolejną charakterystyką rozkładu stóp zwrotu jest skośność, która opisuje jego asymetrię względem wartości średniej. Dla zmiennej losowej $R$ można ją zdefiniować jako
+
+\begin{equation}
+\operatorname{Skew}(R)
+=
+\frac{\mathbb{E}\left[(R-\mu)^3\right]}{\sigma^3}.
+\end{equation}
+
+W przypadku rozkładu symetrycznego skośność jest równa zeru. Wartości ujemne wskazują na występowanie dłuższego lub cięższego lewego ogona rozkładu, natomiast wartości dodatnie odpowiadają asymetrii skierowanej w stronę dodatnich wartości zmiennej.
+
+Analiza skośności ma istotne znaczenie w przypadku danych finansowych, ponieważ rozkład stóp zwrotu nie musi być symetryczny. W szczególności możliwość występowania relatywnie dużych ujemnych zmian cen jest istotna z punktu widzenia oceny ryzyka strategii inwestycyjnej.
+
+\subsection{Kurtoza i grube ogony rozkładu}
+
+Istotną miarą opisującą kształt rozkładu jest również kurtoza, która odpowiada za występowanie skrajnych wartości. Można ją zdefiniować jako:
+
+\begin{equation}
+K
+=
+\frac{\mathbb{E}\left[(R-\mu)^4\right]}{\sigma^4}.
+\end{equation}
+
+Dla rozkładu normalnego kurtoza wynosi
+
+\begin{equation}
+K = 3.
+\end{equation}
+
+Często stosuje się również tak zwaną kurtozę nadmiarową, określoną jako
+
+\begin{equation}
+K_{\mathrm{excess}} = \frac{\mathbb{E}\left[(R-\mu)^4\right]}{\sigma^4} - 3.
+\end{equation}
+
+W takim przypadku dla rozkładu normalnego zachodzi
+
+\begin{equation}
+K_{\mathrm{excess}} = 0.
+\end{equation}
+
+W empirycznych szeregach finansowych ( Empirycznny szereg finansowy to uporządkowany w czasie ciąg rzeczywistych obserwacji finansowych ) często obserwuje się dodatnią kurtozę nadmiarową. Oznacza to, że rozkład stóp zwrotu może charakteryzować się większym prawdopodobieństwem występowania obserwacji ekstremalnych w porównaniu z rozkładem normalnym. Zjawisko to określane jest jako występowanie grubych ogonów rozkładu.
+
+Jako punkt odniesienia można rozważyć zmienną losową o rozkładzie normalnym:
+
+\begin{equation}
+R \sim \mathcal{N}(\mu,\sigma^2).
+\end{equation}
+
+Jeśli rzeczywisty rozkład stóp zwrotu posiada grubsze ogony niż odpowiadający mu rozkład normalny, to owe skrajne zmiany wartości instrumentu zdarzają się z większą częstotliwością, niż wynikałoby to z modelu normalnego. W rezultacie założenie o normalności może powodować nieodpowiednie oszacowania prawdopodobieństw występowania dużych wahań cen, co może skutkować do niedoszacowania ryzyka inwestycyjnego.
+
+%AI
+%Jeżeli rzeczywisty rozkład stóp zwrotu posiada grubsze ogony niż odpowiadający mu rozkład normalny, ekstremalne zmiany wartości instrumentu występują częściej, niż wynikałoby to z modelu normalnego. W konsekwencji założenie normalności może prowadzić do niedoszacowania prawdopodobieństwa wystąpienia dużych zmian cen.
+
+Wspomniane własności są szczególnie istotne w kontekście tego badania. Celem modelu opartego na uczeniu maszynowym nie będzie bezpośrednie przewidywanie wartości indeksu NASDAQ-100, lecz określenie kierunku w którym mają być przyszłe zmiany. Dlatego stopy zwrotu stanowią naturalną podstawę do budowy zmiennej objaśnianej oraz niektórych zmiennych używanych do tworzenia modeli prognostycznych. 
+
+%AI
+%Opisane własności mają szczególne znaczenie w kontekście niniejszej pracy. Celem modelu uczenia maszynowego nie będzie bezpośrednia predykcja poziomu indeksu NASDAQ-100, lecz prognozowanie kierunku jego przyszłej zmiany. Stopy zwrotu stanowią zatem naturalną podstawę do konstrukcji zmiennej objaśnianej oraz części zmiennych wykorzystywanych przez modele predykcyjne.
+
+W kolejnych częściach pracy empiryczne dane dotyczące stóp zwrotu z indeksu NASDAQ-100 zostaną poddane analizie statystycznej. Zostaną określone między innymi ich średnia, wariancja, odchylenie standardowe, skośność oraz kurtoza. W taki sposób ta analiza pozwoli nam ocenić podstawowe właściwości rozkładu badanego szeregu i stanie się głównym punktem wyjścia do dalszych badań jego stacjonarności, autokorelacji oraz stosowania w procesie tworzenia modeli uczenia maszynowego.
+
+%AI
+%W dalszej części pracy empiryczny szereg stóp zwrotu indeksu NASDAQ-100 zostanie poddany analizie statystycznej. Wyznaczone zostaną między innymi jego średnia, wariancja, odchylenie standardowe, skośność i kurtoza. Analiza ta umożliwi ocenę podstawowych własności rozkładu badanego szeregu oraz będzie stanowiła punkt wyjścia do dalszego badania jego stacjonarności, autokorelacji i przydatności w procesie budowy modeli uczenia maszynowego.
+
+
+
+\subsection{Stacjonarność i autokorelacja}
+
+W badaniu szeregów czasowych kluczowe jest ustalenie, czy ich charakterystyki statystyczne ulegają zmianom z upływem czasu oraz czy poszczególne dane są ze sobą spójne. w tym celu stosuje się koncepcje stacjonarności i autokorelacji.
+
+%AI
+%W analizie szeregów czasowych istotne jest określenie, czy ich
+%właściwości statystyczne zmieniają się w czasie oraz czy kolejne
+%obserwacje są ze sobą powiązane. W tym celu wykorzystuje się
+%pojęcia stacjonarności i autokorelacji.
+
+\paragraph{Stacjonarność.}
+Proces stochastyczny $\{X_t\}$ nazywamy stacjonarnym w słabszym
+sensie, jeżeli ma skończone momenty drugiego rzędu oraz spełnia następujące warunki:
+\[
+    \mathbb{E}[X_t] = \mu,
+    \qquad
+    \operatorname{Cov}(X_t,X_{t-k}) = \gamma(k),
+\]
+dla wszystkich dopuszczalnych chwil $t$ i opóźnień $k$.
+Oznacza to, że jego średnia jest stała, a kowariancja zależy
+wyłącznie od opóźnienia pomiędzy obserwacjami. W szczególności
+wariancja jest stała i wynosi $\gamma(0)$.
+
+Poziomy indeksów giełdowych często wykazują niestacjonarność,
+dlatego w analizie wykorzystuje się między innymi logarytmiczne
+stopy zwrotu:
+\[
+    r_t = \ln\left(\frac{P_t}{P_{t-1}}\right),
+\]
+gdzie $P_t>0$ oznacza wartość indeksu w chwili $t$.
+Transformacja ta ogranicza wpływ zmian poziomu szeregu,
+jednak nie gwarantuje jego stacjonarności.
+
+Do oceny stacjonarności można wykorzystać rozszerzony test
+Dickeya--Fullera (ADF). Hipoteza zerowa zakłada występowanie
+pierwiastka jednostkowego, natomiast hipoteza alternatywna
+odpowiada stacjonarności względem składników deterministycznych
+uwzględnionych w teście, takich jak stała lub trend.
+Odrzucenie hipotezy zerowej dostarcza zatem argumentu przeciwko
+niestacjonarności wynikającej z pierwiastka jednostkowego.
+
+\paragraph{Autokorelacja.}
+Autokorelacja określa zależność liniową pomiędzy wartościami
+procesu oddalonymi o ustaloną liczbę okresów. Dla procesu
+stacjonarnego o dodatniej wariancji funkcję autokorelacji
+(ACF) definiuje się jako
+\[
+    \rho(k)
+    = \operatorname{Corr}(X_t,X_{t-k})
+    = \frac{\gamma(k)}{\gamma(0)}.
+\]
+Wartość dodatnia wskazuje na zależność liniową o tym samym
+kierunku, a ujemna na zależność o przeciwnym kierunku.
+Autokorelacja równa zeru oznacza brak zależności liniowej
+dla danego opóźnienia, lecz nie musi oznaczać niezależności
+obserwacji.
+
+W szeregach finansowych autokorelacja stóp zwrotu może być
+niewielka, podczas gdy ich wartości bezwzględne lub kwadraty
+mogą wykazywać wyraźne zależności. Zjawisko to wiąże się
+z grupowaniem zmienności, czyli występowaniem okresów
+podwyższonych i obniżonych wahań.
+
+\paragraph{Znaczenie dla prognozowania.}
+Ocena stacjonarności i autokorelacji pomaga dobrać
+transformacje danych oraz opóźnienia wykorzystywane jako
+cechy modeli. Modele uczenia maszynowego nie wymagają
+w ogólności stacjonarności, jednak zmiany rozkładu danych
+mogą pogarszać ich skuteczność na przyszłych obserwacjach.
+Brak wyraźnej autokorelacji nie wyklucza natomiast istnienia
+zależności nieliniowych, które mogą być wykorzystywane
+przez takie modele.
+
+
+\section{Charakterystyka finansowych szeregów czasowych}
+
+Finansowe szeregi czasowe opisują zmiany wartości instrumentów finansowych w kolejnych chwilach. Mogą przedstawiać między innymi ceny akcji, indeksów giełdowych, obligacji lub kursów walut. Ich własności zależą od rodzaju instrumentu, częstotliwości obserwacji oraz badanego okresu. Dlatego charakterystyki opisywane w literaturze należy traktować jako często występujące prawidłowości empiryczne, a nie jako własności obowiązujące w każdym szeregu.
+
+Poziomy cen instrumentów finansowych często zmieniają się w czasie i mogą wykazywać trend. W takiej sytuacji ich właściwości statystyczne mogą różnić się między początkiem a końcem badanego okresu. Z tego względu w analizie często wykorzystuje się stopy zwrotu, których definicję przedstawiono w poprzednim podrozdziale. Dalszy opis dotyczy przede wszystkim własności tych stóp.
+
+Jedną z charakterystycznych cech danych finansowych jest zmienność w czasie. Występują w nich okresy względnie spokojne, z niewielkimi wahaniami, oraz okresy podwyższonej niepewności, w których zmiany są większe. Bieżącą stopę zwrotu można opisać jako sumę jej warunkowej wartości oczekiwanej i składnika losowego:
+\[
+r_t = \mu_t + \varepsilon_t,
+\]
+gdzie $\mu_t$ oznacza warunkową wartość oczekiwaną, a $\varepsilon_t$ jest składnikiem losowym. Jeżeli wariancja tego składnika zależy od informacji dostępnych w poprzednich okresach, można zapisać:
+\[
+\operatorname{Var}(\varepsilon_t \mid \mathcal{F}_{t-1})
+= \sigma_t^2,
+\]
+gdzie $\mathcal{F}_{t-1}$ oznacza zbiór informacji dostępnych do chwili $t-1$, a $\sigma_t^2$ jest wariancją warunkową. Jej zmienność w czasie oznacza, że poziom ryzyka może różnić się w poszczególnych okresach.
+
+Zmienność finansowych szeregów często wykazuje grupowanie: duże zmiany mają tendencję do występowania blisko siebie, podobnie jak zmiany niewielkie. Oznacza to, że choć wcześniejsze stopy zwrotu mogą słabo wskazywać kierunek kolejnej zmiany, wcześniejsze wahania mogą dostarczać informacji o jej możliwej skali. Zależność tę można opisać przez dodatnią korelację kwadratów stóp zwrotu dla pewnych opóźnień:
+\[
+\operatorname{Corr}\left(r_t^2,r_{t-k}^2\right) > 0,
+\]
+gdzie $k$ oznacza opóźnienie. W praktyce taka zależność może utrzymywać się przez więcej niż jeden okres, co wskazuje na trwałość podwyższonej lub obniżonej zmienności.
+
+Rozkłady empirycznych stóp zwrotu często zawierają więcej obserwacji skrajnych, niż przewidywałby rozkład normalny o porównywalnych parametrach. Oznacza to, że duże wzrosty i spadki mogą występować częściej, niż sugerowałby prosty model normalny. Dla wystarczająco dużych wartości $x$ prawdopodobieństwo przekroczenia progu przez wartość bezwzględną stopy zwrotu może być większe niż w przypadku standaryzowanej zmiennej normalnej $Z$:
+\[
+\mathbb{P}\left(|r_t|>x\right)
+>
+\mathbb{P}\left(|Z|>x\right),
+\qquad Z\sim\mathcal{N}(0,1).
+\]
+Jest to opisowe porównanie zachowania ogonów rozkładów. Wskazuje, że założenie o normalności może prowadzić do niedoszacowania prawdopodobieństwa bardzo dużych zmian.
+
+Rozkład stóp zwrotu może być również asymetryczny. W niektórych danych, w tym w szeregach indeksów giełdowych, silne spadki mogą wiązać się z większym wzrostem późniejszej zmienności niż wzrosty o podobnej skali. Taką zależność, nazywaną efektem dźwigni, można schematycznie przedstawić jako
+\[
+\sigma_{t+1}^{2}(-x) >
+\sigma_{t+1}^{2}(x),
+\qquad x>0,
+\]
+gdzie $\sigma_{t+1}^{2}(-x)$ oznacza zmienność po ujemnym szoku o wielkości $x$, a $\sigma_{t+1}^{2}(x)$ -- po dodatnim szoku o tej samej wielkości. Zależność ta jest spotykana w części danych finansowych, ale jej siła i obecność zależą od badanego instrumentu i okresu.
+
+Własności szeregu mogą zmieniać się również wskutek istotnych wydarzeń gospodarczych lub rynkowych. Kryzys, zmiana polityki pieniężnej albo nagły wzrost niepewności może prowadzić do przejścia między okresami o różnych poziomach zmienności. Przykładowy zapis takiej zmiany ma postać
+\[
+\sigma_t^2 =
+\begin{cases}
+\sigma_1^2, & t \leq \tau,\\
+\sigma_2^2, & t > \tau,
+\end{cases}
+\qquad \sigma_1^2 \neq \sigma_2^2,
+\]
+gdzie $\tau$ oznacza moment zmiany, a $\sigma_1^2$ i $\sigma_2^2$ opisują poziomy zmienności przed zmianą i po niej. W rzeczywistych danych przejście nie musi być nagłe; zmiana może zachodzić stopniowo lub obejmować kilka właściwości szeregu jednocześnie.
+
+Znaczenie ma także częstotliwość obserwacji. Dane dzienne i dane o wyższej częstotliwości mogą odmiennie przedstawiać krótkookresowe wahania. Przy wysokiej częstotliwości większy wpływ mogą mieć chwilowe zaburzenia związane z płynnością rynku i zawieraniem transakcji. Z kolei przy dłuższych okresach obserwacji poszczególne zmiany są agregowane. Wyniki uzyskane dla różnych częstotliwości należy zatem porównywać z uwzględnieniem sposobu przygotowania danych.
+
+Opisane własności mają znaczenie przy wyborze metod analizy i modeli prognostycznych. Model powinien uwzględniać cechy istotne dla celu badania, takie jak zmienność warunkowa, zależności w kwadratach stóp zwrotu, obserwacje skrajne lub zmiany własności szeregu w czasie. W analizie indeksu NASDAQ-100 należy sprawdzić, które z tych zjawisk są widoczne w badanym zbiorze, zamiast zakładać ich występowanie bez weryfikacji. Ma to znaczenie zarówno dla jakości prognoz, jak i dla oceny ryzyka strategii inwestycyjnej.
+
+
+
+
+\chapter{Matematyczne podstawy zastosowanych metod uczenia maszynowego}
+\section{Klasyfikacja binarna}
+\label{sec:klasyfikacja_binarna}
+
+Klasyfikacja binarna jest zadaniem uczenia nadzorowanego, w którym
+obserwacji przypisuje się jedną z dwóch klas. Model uczy się na
+przykładach zawierających wektory cech oraz odpowiadające im etykiety,
+a następnie wykorzystuje poznane zależności do klasyfikowania nowych
+obserwacji.
+
+Niech $\mathbf{x}=(x_1,\ldots,x_d)\in\mathcal{X}\subseteq\mathbb{R}^d$
+oznacza wektor $d$ cech, natomiast $y\in\{0,1\}$ rzeczywistą etykietę.
+Klasyfikator jest funkcją
+\[
+    h\colon\mathcal{X}\longrightarrow\{0,1\},
+\]
+wyznaczającą prognozowaną klasę $\widehat{y}=h(\mathbf{x})$.
+
+W niniejszej pracy klasyfikacja binarna służy do prognozowania kierunku
+zmiany indeksu NASDAQ-100 podczas kolejnej sesji giełdowej.
+Niech $P_t>0$ oznacza poziom indeksu na zamknięciu sesji $t$.
+Stopa zwrotu podczas następnej sesji wynosi
+\[
+    R_{t+1}=\frac{P_{t+1}-P_t}{P_t}.
+\]
+Na jej podstawie definiuje się etykietę
+\[
+    y_t=
+    \begin{cases}
+        1, & R_{t+1}>0,\\
+        0, & R_{t+1}\leq 0.
+    \end{cases}
+\]
+Klasa $1$ oznacza wzrost indeksu, natomiast klasa $0$ obejmuje spadek
+lub brak zmiany. Indeks $t$ wskazuje moment przygotowania prognozy,
+a wartość $y_t$ staje się znana po zamknięciu sesji $t+1$.
+
+Wektor cech $\mathbf{x}_t$ zawiera informacje dostępne po zamknięciu
+sesji $t$. Mogą to być historyczne stopy zwrotu, miary zmienności
+oraz wskaźniki techniczne. Model probabilistyczny wyznacza ocenę
+\[
+    q_t=f(\mathbf{x}_t)\in[0,1],
+\]
+stanowiącą oszacowanie prawdopodobieństwa przynależności do klasy $1$.
+Prognozowaną etykietę otrzymuje się przez porównanie tej oceny
+z progiem decyzyjnym $\tau\in(0,1)$:
+\[
+    \widehat{y}_t=
+    \begin{cases}
+        1, & q_t\geq\tau,\\
+        0, & q_t<\tau.
+    \end{cases}
+\]
+Przykładowo dla $q_t=0{,}64$ i $\tau=0{,}5$ prognozowany jest wzrost.
+Zwiększenie progu zmniejsza liczbę prognoz wskazujących klasę $1$.
+
+Podstawową funkcją opisującą błąd klasyfikacji jest strata
+zero-jedynkowa
+\[
+    \ell_{0\text{-}1}(y,\widehat{y})
+    =\mathbf{1}\{y\neq\widehat{y}\},
+\]
+gdzie $\mathbf{1}\{A\}$ przyjmuje wartość $1$, gdy warunek $A$
+jest spełniony, oraz $0$ w przeciwnym przypadku.
+Średnia tej straty dla $n$ obserwacji jest udziałem błędnych prognoz:
+\[
+    \widehat{\mathcal{R}}(h)
+    =\frac{1}{n}\sum_{i=1}^{n}
+      \mathbf{1}\{y_i\neq h(\mathbf{x}_i)\}.
+\]
+
+Do oceny prognoz probabilistycznych wykorzystuje się również
+stratę logarytmiczną:
+\[
+    \ell_{\log}(y,q)
+    =-\bigl[y\ln q+(1-y)\ln(1-q)\bigr],
+    \qquad q\in(0,1).
+\]
+Strata maleje wraz ze wzrostem prawdopodobieństwa przypisanego
+rzeczywistej klasie. Dużą karę otrzymują prognozy, które z wysoką
+pewnością wskazują błędną klasę. Poszczególne algorytmy stosują
+własne kryteria uczenia, przedstawione w kolejnych podrozdziałach.
+
+W analizie szeregów czasowych należy zachować kolejność dostępności
+informacji. Po zamknięciu sesji $t$ ostatnią znaną etykietą jest
+$y_{t-1}$, ponieważ opisuje ona znaną już stopę zwrotu $R_t$.
+Dostępny zbiór uczący można zatem zapisać jako
+\[
+    \mathcal{D}_t=
+    \left\{
+        (\mathbf{x}_i,y_i)\colon i_0\leq i\leq t-1
+    \right\},
+\]
+gdzie $i_0$ oznacza pierwszą obserwację posiadającą komplet cech.
+Zarówno uczenie modelu, jak i dobór progu decyzyjnego powinny
+wykorzystywać wyłącznie informacje dostępne przed ocenianą prognozą.
+
+
+\section{Drzewa decyzyjne i Las Losowy ( Random Forest )}
+
+Drzewo decyzyjne jest modelem uczenia nadzorowanego, który dokonuje
+kolejnych podziałów przestrzeni cech. Korzeń obejmuje wszystkie
+obserwacje uczące, węzły wewnętrzne zawierają warunki podziału,
+a~liście wyznaczają wynik predykcji. W~drzewach typu CART
+(ang. \textit{Classification and Regression Trees}) każdy podział
+tworzy dwa węzły potomne.
+
+Niech $A$ oznacza zbiór indeksów obserwacji w~rozpatrywanym węźle.
+Podział według cechy $j$ i~progu $s$ opisuje zależność
+\begin{equation}
+    \begin{aligned}
+        A_L(j,s) &= \{i\in A\colon x_{i,j}\leq s\},\\
+        A_R(j,s) &= \{i\in A\colon x_{i,j}>s\},
+    \end{aligned}
+    \label{eq:podzial_drzewa}
+\end{equation}
+gdzie $x_{i,j}$ jest wartością $j$-tej cechy obserwacji $i$.
+Zbiory $A_L$ i~$A_R$ we wzorze~\eqref{eq:podzial_drzewa}
+odpowiadają lewemu i~prawemu węzłowi. Rozważa się podziały,
+dla których oba zbiory są niepuste.
+
+Dla jednakowych wag obserwacji udział klasy $k\in\{0,1\}$
+w~węźle określa wzór
+\begin{equation}
+    p_{A,k}
+    =\frac{1}{n_A}\sum_{i\in A}\mathbf{1}\{y_i=k\},
+    \label{eq:udzial_klasy}
+\end{equation}
+gdzie $n_A=|A|$ oznacza liczbę obserwacji w~węźle.
+Udziały z~równania~\eqref{eq:udzial_klasy} pozwalają obliczyć
+indeks Giniego:
+\begin{equation}
+    G(A)
+    =1-p_{A,0}^{\,2}-p_{A,1}^{\,2}
+    =2p_{A,1}(1-p_{A,1}).
+    \label{eq:indeks_giniego}
+\end{equation}
+Miara~\eqref{eq:indeks_giniego} opisuje niejednorodność klas.
+Wynosi zero dla węzła zawierającego jedną klasę, a~maksimum
+$1/2$ osiąga przy równych udziałach obu klas.
+
+Jakość podziału mierzy zmniejszenie niejednorodności:
+\begin{equation}
+    \Delta G(A;j,s)
+    =G(A)
+    -\frac{n_{A_L}}{n_A}G(A_L)
+    -\frac{n_{A_R}}{n_A}G(A_R),
+    \label{eq:spadek_giniego}
+\end{equation}
+gdzie $n_{A_L}$ i~$n_{A_R}$ oznaczają liczebności węzłów potomnych.
+Wybiera się dopuszczalny podział maksymalizujący
+wartość~\eqref{eq:spadek_giniego}. Procedurę powtarza się
+do osiągnięcia warunku zatrzymania.
+
+Las losowy (ang. \textit{Random Forest}) jest zespołem
+$B$ drzew decyzyjnych, których wyniki są agregowane.
+Metoda wprowadza losowość podczas wyboru obserwacji uczących
+oraz cech rozważanych przy podziale węzłów
+.
+
+W~podstawowym wariancie dla każdego drzewa tworzy się próbę
+bootstrapową przez $n$ losowań ze zwracaniem ze zbioru
+$n$ obserwacji uczących. Poszczególne obserwacje mogą więc
+wystąpić wielokrotnie, a~inne zostać pominięte.
+Dodatkowo w~każdym węźle losuje się podzbiór $m$ spośród
+$d$ cech i~wśród nich poszukuje najlepszego podziału.
+Celem tych mechanizmów jest zróżnicowanie drzew i~ograniczenie
+wariancji prognoz zespołu.
+
+W~wariancie probabilistycznym ocena pojedynczego drzewa wynosi
+\begin{equation}
+    q_b(\mathbf{x})
+    =\frac{n_{b,1}(\mathbf{x})}{n_b(\mathbf{x})},
+    \qquad b=1,\ldots,B,
+    \label{eq:ocena_drzewa}
+\end{equation}
+gdzie $n_b(\mathbf{x})$ oznacza liczbę obserwacji uczących
+w~liściu, do którego trafia wektor $\mathbf{x}$,
+a~$n_{b,1}(\mathbf{x})$ liczbę obserwacji klasy~$1$ w~tym liściu.
+Powtórzenia wynikające z~losowania bootstrapowego uwzględnia się
+z~ich krotnościami.
+
+W~implementacji scikit-learn oceny~\eqref{eq:ocena_drzewa}
+są uśredniane:
+\begin{equation}
+    q_{\mathrm{RF}}(\mathbf{x})
+    =\frac{1}{B}\sum_{b=1}^{B}q_b(\mathbf{x}).
+    \label{eq:ocena_lasu}
+\end{equation}
+Wynik~stanowi oszacowanie
+prawdopodobieństwa klasy~$1$. Prognozę kierunku zmiany indeksu
+wyznacza reguła
+\begin{equation}
+    \widehat{y}_t
+    =\mathbf{1}\{q_{\mathrm{RF}}(\mathbf{x}_t)\geq\tau\},
+    \label{eq:decyzja_lasu}
+\end{equation}
+gdzie $\tau\in(0,1)$ jest progiem decyzyjnym,
+a~$\mathbf{x}_t$ wektorem cech dostępnych w~chwili prognozy.
+Zgodnie z~\eqref{eq:decyzja_lasu} klasa~$1$ oznacza prognozę
+wzrostu podczas kolejnej sesji.
+
+Do najważniejszych hiperparametrów lasu należą liczba drzew,
+maksymalna głębokość, minimalna liczba obserwacji w~liściu
+oraz liczba cech rozważanych przy podziale.
+Ograniczenie głębokości i~zwiększenie minimalnej liczebności
+liści pozwalają kontrolować nadmierne dopasowanie.
+W~badaniu szeregu czasowego dobór tych parametrów wymaga
+walidacji chronologicznej. Próby bootstrapowe tworzy się
+wyłącznie z~części uczącej dostępnej w~danym momencie.
+\subsection{Gradient Boosting i XGBoost}
+
+Gradient Boosting jest metodą uczenia zespołowego, w której model
+powstaje przez sekwencyjne dodawanie modeli bazowych, najczęściej
+drzew decyzyjnych. Kolejne drzewo wyznacza poprawkę do aktualnej
+predykcji, dążąc do zmniejszenia wartości funkcji straty.
+Po wykonaniu $M$ iteracji model ma postać
+\begin{equation}
+    F_M(\mathbf{x}) = F_0(\mathbf{x})
+    + \eta \sum_{m=1}^{M} f_m(\mathbf{x}),
+\end{equation}
+gdzie $F_0$ jest modelem początkowym, $f_m$ oznacza drzewo
+dodane w $m$-tej iteracji, a $\eta \in (0,1]$ jest współczynnikiem
+uczenia, określającym siłę wpływu kolejnych drzew.
+
+Każde drzewo dopasowuje się do ujemnego gradientu funkcji straty
+względem aktualnych predykcji. Dla obserwacji $i$ wyznacza się
+tzw. pseudoresztę:
+\begin{equation}
+    r_i^{(m)} =
+    -\left.
+    \frac{\partial \ell(y_i,F(\mathbf{x}_i))}
+         {\partial F(\mathbf{x}_i)}
+    \right|_{F=F_{m-1}},
+\end{equation}
+gdzie $y_i$ jest rzeczywistą etykietą, a $\ell$ oznacza funkcję
+straty. W klasyfikacji binarnej można zastosować stratę
+logistyczną, a wynik modelu przekształcić w prawdopodobieństwo
+klasy dodatniej:
+\begin{equation}
+    \widehat{p}(\mathbf{x}) =
+    \frac{1}{1+\exp(-F_M(\mathbf{x}))}.
+\end{equation}
+W niniejszej pracy klasa dodatnia odpowiada wzrostowi indeksu
+w przyjętym horyzoncie prognozy.
+
+XGBoost (\textit{Extreme Gradient Boosting}) jest wydajną
+implementacją boostingu gradientowego. Podczas budowy drzew
+wykorzystuje zarówno pierwsze, jak i drugie pochodne funkcji
+straty oraz uwzględnia regularyzację ograniczającą złożoność modelu.
+W $m$-tej iteracji minimalizowana jest funkcja celu
+\begin{equation}
+    \mathcal{L}^{(m)} =
+    \sum_{i=1}^{n}
+    \ell\left(y_i,F_{m-1}(\mathbf{x}_i)+f_m(\mathbf{x}_i)\right)
+    + \Omega(f_m),
+    \qquad
+    \Omega(f_m) =
+    \gamma T + \frac{\lambda}{2}\sum_{j=1}^{T}w_j^2,
+\end{equation}
+gdzie $n$ jest liczbą obserwacji, $T$ oznacza liczbę liści
+dodawanego drzewa, a $w_j$ jest wartością przypisaną do $j$-tego
+liścia. Parametr $\gamma$ określa karę za liczbę liści,
+natomiast $\lambda$ kontroluje regularyzację ich wag.
+
+Obie metody umożliwiają modelowanie nieliniowych zależności
+i interakcji pomiędzy cechami. W prognozowaniu kierunku zmian
+indeksu mogą wykorzystywać między innymi opóźnione stopy zwrotu
+oraz wskaźniki techniczne. Ograniczanie przeuczenia wymaga
+odpowiedniego doboru liczby i głębokości drzew, współczynnika
+uczenia oraz parametrów regularyzacji. Ich ocenę należy
+przeprowadzać z zachowaniem chronologicznego porządku danych.
+\subsection{Ocena jakości modeli klasyfikacyjnych}
+
+Ocena jakości klasyfikatora binarnego polega na porównaniu
+przewidywanych klas z rzeczywistymi etykietami. Podstawowym
+narzędziem jest macierz pomyłek, która wyróżnia cztery rodzaje
+wyników: poprawne rozpoznanie klasy dodatniej ($TP$) i ujemnej
+($TN$) oraz błędne przypisanie klasy dodatniej ($FP$)
+i ujemnej ($FN$). W przypadku prognozowania kierunku zmian
+indeksu za klasę dodatnią można przyjąć wzrost jego wartości.
+
+Najprostszą miarą jest trafność klasyfikacji
+(ang.~\textit{accuracy}), określająca udział poprawnych
+predykcji we wszystkich obserwacjach:
+\begin{equation}
+    \mathrm{Accuracy}
+    = \frac{TP+TN}{TP+TN+FP+FN}.
+\end{equation}
+Przy nierównych liczebnościach klas sama trafność może być
+myląca, dlatego uwzględnia się również precyzję
+(ang.~\textit{precision}) i czułość (ang.~\textit{recall}):
+\begin{equation}
+    \mathrm{Precision} = \frac{TP}{TP+FP},
+    \qquad
+    \mathrm{Recall} = \frac{TP}{TP+FN}.
+\end{equation}
+Precyzja informuje, jaka część predykcji klasy dodatniej jest
+poprawna, natomiast czułość określa, jaka część rzeczywistych
+przypadków tej klasy została wykryta. Ich średnią harmoniczną
+jest miara $F_1$:
+\begin{equation}
+    F_1 = \frac{2TP}{2TP+FP+FN}.
+\end{equation}
+
+Dla modeli zwracających prawdopodobieństwo przynależności
+do klasy stosuje się również pole pod krzywą ROC
+(ang.~\textit{ROC-AUC}). Krzywa ta przedstawia zależność
+czułości od odsetka wyników fałszywie dodatnich,
+$FP/(FP+TN)$, przy zmianie progu klasyfikacji.
+Wartość ROC-AUC równa $1$ oznacza idealne rozróżnianie klas,
+natomiast wartość $0{,}5$ odpowiada poziomowi losowego rankingu.
+
+W analizie szeregów czasowych miary należy obliczać na danych
+późniejszych niż dane wykorzystane do uczenia, zachowując
+porządek chronologiczny. Jakość klasyfikacji nie przesądza
+jednak o rentowności strategii inwestycyjnej, ponieważ znaczenie
+mają także wielkości zmian cen oraz koszty transakcyjne.
+
+\end{document}

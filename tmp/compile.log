@@ -1,0 +1,672 @@
+note: Running TeX ...
+Fontconfig error: Cannot load default config file: No such file: (null)
+warning: prezentacja_nasdaq100.tex:94: Missing character: There is no 5 ("35) in font nullfont!
+warning: could not represent character "5" (0x35) in font "nullfont"
+warning:   you may need to load the `fontspec` package and use (e.g.) \setmainfont to
+warning:   choose a different font that covers the unrepresentable character(s)
+warning: prezentacja_nasdaq100.tex:131: 
+Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:131: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:131: 
+Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:131: Missing character: There is no 7 ("37) in font nullfont!
+warning: could not represent character "7" (0x37) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:131: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:131: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:155: 
+Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:155: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:155: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:155: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:176: 
+Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:176: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:176: Missing character: There is no 4 ("34) in font nullfont!
+warning: could not represent character "4" (0x34) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:176: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:195: 
+Missing character: There is no 4 ("34) in font nullfont!
+warning: could not represent character "4" (0x34) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:195: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:195: Missing character: There is no 5 ("35) in font nullfont!
+warning: could not represent character "5" (0x35) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:195: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:217: 
+Missing character: There is no 5 ("35) in font nullfont!
+warning: could not represent character "5" (0x35) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:217: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:217: Missing character: There is no 6 ("36) in font nullfont!
+warning: could not represent character "6" (0x36) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:217: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:238: 
+Missing character: There is no 6 ("36) in font nullfont!
+warning: could not represent character "6" (0x36) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:238: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:238: Missing character: There is no 7 ("37) in font nullfont!
+warning: could not represent character "7" (0x37) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:238: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:264: 
+Missing character: There is no 7 ("37) in font nullfont!
+warning: could not represent character "7" (0x37) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:264: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:264: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:264: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:286: 
+Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:286: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:286: Missing character: There is no 9 ("39) in font nullfont!
+warning: could not represent character "9" (0x39) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:286: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:309: 
+Missing character: There is no 9 ("39) in font nullfont!
+warning: could not represent character "9" (0x39) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:309: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:309: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:309: Missing character: There is no 0 ("30) in font nullfont!
+warning: could not represent character "0" (0x30) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:309: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:333: 
+Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:333: Missing character: There is no 0 ("30) in font nullfont!
+warning: could not represent character "0" (0x30) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:333: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:333: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:333: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:333: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:356: 
+Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:356: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:356: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:356: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:356: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:356: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:377: 
+Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:377: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:377: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:377: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:377: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:377: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:399: 
+Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:399: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:399: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:399: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:399: Missing character: There is no 4 ("34) in font nullfont!
+warning: could not represent character "4" (0x34) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:399: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:425: 
+Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:425: Missing character: There is no 4 ("34) in font nullfont!
+warning: could not represent character "4" (0x34) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:425: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:425: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:425: Missing character: There is no 5 ("35) in font nullfont!
+warning: could not represent character "5" (0x35) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:425: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:452: 
+Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:452: Missing character: There is no 5 ("35) in font nullfont!
+warning: could not represent character "5" (0x35) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:452: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:452: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:452: Missing character: There is no 6 ("36) in font nullfont!
+warning: could not represent character "6" (0x36) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:452: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:477: 
+Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:477: Missing character: There is no 6 ("36) in font nullfont!
+warning: could not represent character "6" (0x36) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:477: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:477: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:477: Missing character: There is no 7 ("37) in font nullfont!
+warning: could not represent character "7" (0x37) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:477: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:506: 
+Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:506: Missing character: There is no 7 ("37) in font nullfont!
+warning: could not represent character "7" (0x37) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:506: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:506: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:506: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:506: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:506: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:506: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:506: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:528: 
+Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:528: Missing character: There is no 9 ("39) in font nullfont!
+warning: could not represent character "9" (0x39) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:528: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:528: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:528: Missing character: There is no 9 ("39) in font nullfont!
+warning: could not represent character "9" (0x39) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:528: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:552: 
+Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:552: Missing character: There is no 0 ("30) in font nullfont!
+warning: could not represent character "0" (0x30) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:552: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:552: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:552: Missing character: There is no 0 ("30) in font nullfont!
+warning: could not represent character "0" (0x30) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:552: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:552: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:552: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:552: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:578: 
+Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:578: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:578: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:578: Missing character: There is no 5 ("35) in font nullfont!
+warning: could not represent character "5" (0x35) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:578: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:602: 
+Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:602: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:602: Missing character: There is no 7 ("37) in font nullfont!
+warning: could not represent character "7" (0x37) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:602: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:602: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:602: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:623: 
+Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:623: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:623: Missing character: There is no 7 ("37) in font nullfont!
+warning: could not represent character "7" (0x37) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:623: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:623: Missing character: There is no 4 ("34) in font nullfont!
+warning: could not represent character "4" (0x34) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:623: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:642: 
+Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:642: Missing character: There is no 4 ("34) in font nullfont!
+warning: could not represent character "4" (0x34) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:642: Missing character: There is no 7 ("37) in font nullfont!
+warning: could not represent character "7" (0x37) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:642: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:642: Missing character: There is no 5 ("35) in font nullfont!
+warning: could not represent character "5" (0x35) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:642: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:664: 
+Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:664: Missing character: There is no 5 ("35) in font nullfont!
+warning: could not represent character "5" (0x35) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:664: Missing character: There is no 7 ("37) in font nullfont!
+warning: could not represent character "7" (0x37) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:664: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:664: Missing character: There is no 6 ("36) in font nullfont!
+warning: could not represent character "6" (0x36) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:664: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:686: 
+Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:686: Missing character: There is no 6 ("36) in font nullfont!
+warning: could not represent character "6" (0x36) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:686: Missing character: There is no 7 ("37) in font nullfont!
+warning: could not represent character "7" (0x37) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:686: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:686: Missing character: There is no 7 ("37) in font nullfont!
+warning: could not represent character "7" (0x37) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:686: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:710: 
+Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:710: Missing character: There is no 7 ("37) in font nullfont!
+warning: could not represent character "7" (0x37) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:710: Missing character: There is no 7 ("37) in font nullfont!
+warning: could not represent character "7" (0x37) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:710: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:710: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:710: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:729: 
+Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:729: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:729: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+note: Rerunning TeX because "prezentacja_nasdaq100.aux" changed ...
+warning: prezentacja_nasdaq100.tex:94: 
+Missing character: There is no 5 ("35) in font nullfont!
+warning: could not represent character "5" (0x35) in font "nullfont"
+warning:   you may need to load the `fontspec` package and use (e.g.) \setmainfont to
+warning:   choose a different font that covers the unrepresentable character(s)
+warning: prezentacja_nasdaq100.tex:131: 
+Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:131: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:131: 
+Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:131: Missing character: There is no 7 ("37) in font nullfont!
+warning: could not represent character "7" (0x37) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:131: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:131: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:155: 
+Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:155: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:155: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:155: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:176: 
+Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:176: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:176: Missing character: There is no 4 ("34) in font nullfont!
+warning: could not represent character "4" (0x34) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:176: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:195: 
+Missing character: There is no 4 ("34) in font nullfont!
+warning: could not represent character "4" (0x34) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:195: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:195: Missing character: There is no 5 ("35) in font nullfont!
+warning: could not represent character "5" (0x35) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:195: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:217: 
+Missing character: There is no 5 ("35) in font nullfont!
+warning: could not represent character "5" (0x35) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:217: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:217: Missing character: There is no 6 ("36) in font nullfont!
+warning: could not represent character "6" (0x36) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:217: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:238: 
+Missing character: There is no 6 ("36) in font nullfont!
+warning: could not represent character "6" (0x36) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:238: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:238: Missing character: There is no 7 ("37) in font nullfont!
+warning: could not represent character "7" (0x37) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:238: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:264: 
+Missing character: There is no 7 ("37) in font nullfont!
+warning: could not represent character "7" (0x37) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:264: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:264: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:264: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:286: 
+Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:286: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:286: Missing character: There is no 9 ("39) in font nullfont!
+warning: could not represent character "9" (0x39) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:286: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:309: 
+Missing character: There is no 9 ("39) in font nullfont!
+warning: could not represent character "9" (0x39) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:309: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:309: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:309: Missing character: There is no 0 ("30) in font nullfont!
+warning: could not represent character "0" (0x30) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:309: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:333: 
+Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:333: Missing character: There is no 0 ("30) in font nullfont!
+warning: could not represent character "0" (0x30) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:333: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:333: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:333: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:333: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:356: 
+Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:356: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:356: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:356: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:356: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:356: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:377: 
+Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:377: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:377: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:377: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:377: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:377: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:399: 
+Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:399: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:399: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:399: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:399: Missing character: There is no 4 ("34) in font nullfont!
+warning: could not represent character "4" (0x34) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:399: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:425: 
+Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:425: Missing character: There is no 4 ("34) in font nullfont!
+warning: could not represent character "4" (0x34) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:425: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:425: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:425: Missing character: There is no 5 ("35) in font nullfont!
+warning: could not represent character "5" (0x35) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:425: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:452: 
+Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:452: Missing character: There is no 5 ("35) in font nullfont!
+warning: could not represent character "5" (0x35) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:452: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:452: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:452: Missing character: There is no 6 ("36) in font nullfont!
+warning: could not represent character "6" (0x36) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:452: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:477: 
+Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:477: Missing character: There is no 6 ("36) in font nullfont!
+warning: could not represent character "6" (0x36) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:477: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:477: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:477: Missing character: There is no 7 ("37) in font nullfont!
+warning: could not represent character "7" (0x37) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:477: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:506: 
+Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:506: Missing character: There is no 7 ("37) in font nullfont!
+warning: could not represent character "7" (0x37) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:506: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:506: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:506: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:506: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:506: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:506: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:506: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:528: 
+Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:528: Missing character: There is no 9 ("39) in font nullfont!
+warning: could not represent character "9" (0x39) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:528: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:528: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:528: Missing character: There is no 9 ("39) in font nullfont!
+warning: could not represent character "9" (0x39) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:528: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:552: 
+Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:552: Missing character: There is no 0 ("30) in font nullfont!
+warning: could not represent character "0" (0x30) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:552: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:552: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:552: Missing character: There is no 0 ("30) in font nullfont!
+warning: could not represent character "0" (0x30) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:552: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:552: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:552: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:552: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:578: 
+Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:578: Missing character: There is no 1 ("31) in font nullfont!
+warning: could not represent character "1" (0x31) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:578: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:578: Missing character: There is no 5 ("35) in font nullfont!
+warning: could not represent character "5" (0x35) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:578: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:602: 
+Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:602: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:602: Missing character: There is no 7 ("37) in font nullfont!
+warning: could not represent character "7" (0x37) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:602: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:602: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:602: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:623: 
+Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:623: Missing character: There is no 3 ("33) in font nullfont!
+warning: could not represent character "3" (0x33) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:623: Missing character: There is no 7 ("37) in font nullfont!
+warning: could not represent character "7" (0x37) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:623: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:623: Missing character: There is no 4 ("34) in font nullfont!
+warning: could not represent character "4" (0x34) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:623: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:642: 
+Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:642: Missing character: There is no 4 ("34) in font nullfont!
+warning: could not represent character "4" (0x34) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:642: Missing character: There is no 7 ("37) in font nullfont!
+warning: could not represent character "7" (0x37) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:642: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:642: Missing character: There is no 5 ("35) in font nullfont!
+warning: could not represent character "5" (0x35) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:642: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:664: 
+Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:664: Missing character: There is no 5 ("35) in font nullfont!
+warning: could not represent character "5" (0x35) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:664: Missing character: There is no 7 ("37) in font nullfont!
+warning: could not represent character "7" (0x37) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:664: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:664: Missing character: There is no 6 ("36) in font nullfont!
+warning: could not represent character "6" (0x36) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:664: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:686: 
+Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:686: Missing character: There is no 6 ("36) in font nullfont!
+warning: could not represent character "6" (0x36) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:686: Missing character: There is no 7 ("37) in font nullfont!
+warning: could not represent character "7" (0x37) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:686: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:686: Missing character: There is no 7 ("37) in font nullfont!
+warning: could not represent character "7" (0x37) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:686: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:710: 
+Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:710: Missing character: There is no 7 ("37) in font nullfont!
+warning: could not represent character "7" (0x37) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:710: Missing character: There is no 7 ("37) in font nullfont!
+warning: could not represent character "7" (0x37) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:710: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:710: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:710: Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:729: 
+Missing character: There is no 2 ("32) in font nullfont!
+warning: could not represent character "2" (0x32) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:729: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+warning: prezentacja_nasdaq100.tex:729: Missing character: There is no 8 ("38) in font nullfont!
+warning: could not represent character "8" (0x38) in font "nullfont"
+note: Running xdvipdfmx ...
+note: Writing `C:\Users\Kazaluka\Documents\ChatGPT\Praca inżynierska\tmp\prezentacja_nasdaq100.pdf` (208.978515625 KiB)
+note: Writing `C:\Users\Kazaluka\Documents\ChatGPT\Praca inżynierska\tmp\prezentacja_nasdaq100.nav` (2.990234375 KiB)
+note: Writing `C:\Users\Kazaluka\Documents\ChatGPT\Praca inżynierska\tmp\prezentacja_nasdaq100.toc` (29 B)
+note: Writing `C:\Users\Kazaluka\Documents\ChatGPT\Praca inżynierska\tmp\prezentacja_nasdaq100.snm` (152 B)
+note: Writing `C:\Users\Kazaluka\Documents\ChatGPT\Praca inżynierska\tmp\prezentacja_nasdaq100.aux` (7.4384765625 KiB)
+note: Writing `C:\Users\Kazaluka\Documents\ChatGPT\Praca inżynierska\tmp\prezentacja_nasdaq100.log` (42.2353515625 KiB)
+note: Not writing `prezentacja_nasdaq100.out`: it would be empty.
